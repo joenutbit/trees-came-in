@@ -13,7 +13,7 @@ function take(m){if(!m||typeof m!=='object'||m.k===me||typeof m.k!=='string'||ty
 const enc=new TextEncoder(),dec=new TextDecoder();
 const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
 const pkt=(h,b)=>{let l=b.length;const v=[];do{let x=l%128;l=l/128|0;if(l)x|=128;v.push(x)}while(l);return new Uint8Array([h,...v,...b])};
-function relay(url){const R={up:false,ws:null};let wait=1000,buf=new Uint8Array(0),ping,stale;
+function relay(url){const R={up:false,ws:null};let wait=1000,buf=new Uint8Array(0),ping,stale,again;
   const open=()=>{let ws;try{ws=new WebSocket(url,'mqtt')}catch{return}R.ws=ws;ws.binaryType='arraybuffer';buf=new Uint8Array(0);
     const alive=()=>{clearTimeout(stale);stale=setTimeout(()=>ws.close(),45000)};alive();
     ws.onopen=()=>ws.send(pkt(0x10,[...str('MQTT'),4,2,0,40,...str('trees'+me+Math.random().toString(36).slice(2,6))]));
@@ -23,10 +23,11 @@ function relay(url){const R={up:false,ws:null};let wait=1000,buf=new Uint8Array(
         if(type===2){if(b[1])return ws.close();ws.send(pkt(0x82,[0,1,...str(topic),0]))}
         if(type===9){R.up=true;wait=1000;clearInterval(ping);ping=setInterval(()=>ws.readyState===1&&ws.send(new Uint8Array([0xc0,0])),18000);Link.onup()}
         if(type===3){const tl=b[0]<<8|b[1];try{take(JSON.parse(dec.decode(b.slice(2+tl))))}catch{}}}};
-    ws.onclose=()=>{R.up=false;clearInterval(ping);clearTimeout(stale);setTimeout(open,wait+Math.random()*500);wait=Math.min(wait*1.7,8000)};ws.onerror=()=>{}};
+    ws.onclose=()=>{R.up=false;clearInterval(ping);clearTimeout(stale);again=setTimeout(open,wait+Math.random()*500);wait=Math.min(wait*1.7,8000)};ws.onerror=()=>{}};
+  R.kick=()=>{const o=R.ws;if(o){o.onopen=o.onmessage=o.onclose=o.onerror=null;try{o.close()}catch{}}R.up=false;clearInterval(ping);clearTimeout(stale);clearTimeout(again);wait=1000;open()}; // a sleeping phone's line is often dead without knowing it
   R.send=t=>R.up&&R.ws.readyState===1&&R.ws.send(pkt(0x30,[...str(topic),...enc.encode(t)]));R.open=open;return R}
 let started=false;
-return{me,onup(){},
+return{me,onup(){},wake(){socks.forEach(s=>s.kick());if(room?.connected())Link.onup()},
  async start(fn){hear=fn;if(started)return;started=true;
   if(window.claude?.use){const r=await window.claude.use('room').catch(()=>null);if(r){room=r;r.on('ring',m=>{if(!m.sameTab)take(m.data)},()=>{room=null});r.onConnection(c=>c&&Link.onup(),()=>{})}return}
   RELAYS.forEach(u=>{const R=relay(u);socks.push(R);R.open()})},
