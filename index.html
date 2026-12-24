@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Night the Trees Came In</title>
+<meta name="claude:search" content="A surreal, eerie winter solstice game for two to four phones. Each player picks one of ten strange folk-tale characters, watches a short animation, then joins a circle in the snow under a three-letter name. Neighbours pull birch sticks like crackers, and each winner gets a bang and a spooky riddle. Dusk sky, standing stones, live drum, chant and lyre music. A multiplayer party game that opens from one link.">
+<meta name="robots" content="noindex"><meta property="og:title" content="The Night the Trees Came In"><meta property="og:description" content="It is the longest night. Come and pull a stick."><meta property="og:image" content="icon-512.png"><meta name="theme-color" content="#1f1529">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="The Trees">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<style>
+@font-face{font-family:"Grenze Gotisch";font-weight:600;src:url(gotisch.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Grenze;font-weight:400;src:url(grenze.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Grenze;font-weight:500;src:url(grenze-500.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--red:#a8442a;--deep:#1f1529;--snow:#f1ece6;--spruce:#17141f;--mint:#e8b75a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--snow);font:400 18px/1.35 Grenze,Georgia,serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+h1,h2{font-family:"Grenze Gotisch",Grenze,Georgia,serif;font-weight:600;margin:0;line-height:.98;text-wrap:balance}
+p{margin:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;margin:auto;max-width:480px;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
+.scr.on{opacity:1;visibility:visible;transition:opacity .7s}
+.go{min-height:54px;padding:8px 22px 10px;background:var(--mint);color:var(--spruce);font:600 25px/1.1 "Grenze Gotisch",Grenze,serif;border-radius:27px 27px 6px 6px;width:100%}
+.go:active{transform:translateY(2px)}
+.quiet{min-height:44px;padding:6px 14px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#sound{position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top,0px));right:max(8px,calc(50% - 236px));width:46px;height:46px;padding:11px}
+#sound svg{width:24px;height:24px;display:block;overflow:visible}#sound[aria-pressed=false] .wave{display:none}#sound[aria-pressed=true] .cross{display:none}
+#gate{justify-content:flex-end;text-align:center;gap:16px}
+#gate h1{font-size:clamp(46px,14.5vw,66px);margin-bottom:auto;margin-top:clamp(200px,37vh,340px);text-shadow:0 2px 0 var(--deep)}
+#gate p{color:var(--spruce);font-weight:500}
+</style></head><body>
+<canvas id="world" aria-hidden="true"></canvas>
+<button id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="wave" d="M17 8.5a5 5 0 0 1 0 7M20 5.5a9 9 0 0 1 0 13"/><path class="cross" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+
+<section id="gate" class="scr on">
+<h1>The Night the Trees Came In</h1>
+<p>The longest night. Best with the sound on.</p>
+<button class="go" id="enter">Step into the snow</button>
+</section>
+
+<style>
+#pick{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+#pick h2{font-size:30px;padding-right:48px}
+#stage{flex:1;position:relative;touch-action:pan-y;min-height:120px}
+#stage>svg{position:absolute;left:50%;bottom:0;height:100%;max-height:430px;transform:translateX(-50%);overflow:visible;max-width:100%}
+#stage>svg.in{animation:rise .55s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rise{from{transform:translateX(-50%) translateY(34px) scaleY(.82);opacity:0}}
+#pick:not(.on) #stage{visibility:hidden}
+.lid{animation:blink 5.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.06)}}
+#who{color:var(--spruce);text-align:center;padding:6px 0 10px}
+#who h3{font:600 33px/1 "Grenze Gotisch",Grenze,serif;margin:0 0 3px}
+#who p{min-height:2.7em;display:grid;place-items:center;text-wrap:balance}
+#cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:12px}
+#cast button{aspect-ratio:1/1.08;padding:0;overflow:hidden;border-radius:50% 50% 7px 7px;box-shadow:inset 0 0 0 2px #0d282433}
+#cast svg{width:100%;height:100%;display:block}#cast #pick:not(.on) #stage{visibility:hidden}
+.lid{animation:none}
+#cast button[aria-checked=true]{box-shadow:0 0 0 3px var(--snow),0 0 0 6px var(--red)}
+@media(max-height:640px){#pick h2{font-size:25px}#who h3{font-size:27px}#who p{font-size:16px}#cast{grid-template-columns:repeat(10,minmax(44px,1fr));overflow-x:auto;padding:7px;margin:0 -7px 5px}}
+</style>
+<section id="pick" class="scr">
+<h2>Who are you tonight?</h2>
+<div id="stage"></div>
+<div id="who" aria-live="polite"><h3></h3><p></p></div>
+<div id="cast" role="radiogroup" aria-label="Characters"></div>
+<button class="go" id="be"></button>
+</section>
+
+<style>
+#film{justify-content:flex-end;align-items:center;text-align:center}
+#cap{font:600 34px/1.02 "Grenze Gotisch",Grenze,serif;position:absolute;left:24px;right:24px;top:calc(76px + env(safe-area-inset-top,0px));opacity:0;transition:opacity .6s;text-wrap:balance;text-shadow:0 2px 0 #1f1529,0 0 5px #1f1529,0 0 16px #1f1529}
+#cap.on{opacity:1}
+#skip{background:#1a1020;border-radius:22px;padding:6px 22px 8px}
+#end{justify-content:space-between;text-align:center}
+#sign{display:grid;gap:10px;background:#1a1020;border-radius:22px;padding:14px 16px 6px}.nick{display:flex;gap:6px;justify-content:center;align-items:center}
+#nick{width:150px;height:62px;text-align:center;text-transform:uppercase;font:500 42px/1 Grenze,Georgia,serif;letter-spacing:.06em;color:var(--spruce);background:var(--snow);border:0;border-radius:10px;padding:0 0 6px .06em}#nick:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+#end h2{font-size:clamp(38px,11vw,50px);margin-top:62px}
+#sign .row{display:flex;justify-content:center;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<section id="film" class="scr"><p id="cap" aria-live="polite"></p><button class="quiet" id="skip">Skip</button></section>
+<section id="end" class="scr">
+<h2></h2>
+<form id="sign" autocomplete="off"><label for="nick">Your name in the circle</label>
+<div class="nick"><input id="nick" maxlength="3" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="quiet" id="reroll">Another name</button></div>
+<button class="go">Go through the door</button>
+<div class="row"><button type="button" class="quiet" id="again">Watch again</button><button type="button" class="quiet" id="other">Be someone else</button></div></form>
+</section>
+
+<style>
+#ring{justify-content:flex-end;pointer-events:none}
+#ring>*{pointer-events:auto}
+#bang{position:absolute;left:0;right:0;top:30%;text-align:center;font:600 min(29vw,130px)/1 "Grenze Gotisch",Grenze,serif;color:#fff6dc;text-shadow:0 4px 0 #a8442a,0 0 30px #1f1529;pointer-events:none;opacity:0}
+#bang.on{animation:bang 1.7s cubic-bezier(.1,1.6,.3,1) both}
+@keyframes bang{0%{opacity:0;transform:scale(.2) rotate(-9deg)}14%{opacity:1;transform:scale(1.12) rotate(-5deg)}70%{opacity:1;transform:scale(1) rotate(-4deg)}100%{opacity:0;transform:scale(1.1) rotate(-4deg)}}
+#count{position:absolute;z-index:3;top:calc(11px + env(safe-area-inset-top,0px));left:14px;background:#1a1020;color:var(--snow);font:600 23px/1 "Grenze Gotisch",Grenze,serif;padding:8px 16px 11px;border-radius:20px;font-variant-numeric:tabular-nums}#count[hidden]{display:none}#count.soon{background:var(--mint);color:var(--spruce)}
+#panel[hidden]{display:none}#panel{background:#1a1020;border-radius:22px;padding:14px 14px 14px;display:grid;gap:10px;text-align:center;min-height:166px;align-content:center}
+#panel h2{font-size:27px}#panel .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#panel .go{font:500 21px/1.1 Grenze,Georgia,serif;padding:6px 8px 9px}#panel .go[aria-pressed=true]{background:#4b3a52;color:var(--snow)}
+#panel .pull{min-height:92px;font:600 46px/1 "Grenze Gotisch",Grenze,serif;background:#d8542f;color:#fff6ec;touch-action:none}
+#link{font-size:15px;color:#c9bfd2}
+#cards{position:absolute;inset:calc(58px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto;display:grid;gap:14px;align-content:end;overscroll-behavior:contain}
+#cards:empty{display:none}
+.scrap{background:#efe7d8;color:#241a22;padding:18px 18px 16px;border-radius:3px 14px 5px 11px;transform:rotate(-.7deg);display:grid;gap:12px}
+.scrap:nth-child(even){transform:rotate(.6deg)}.scrap h3{font:500 22px/1.1 Grenze,Georgia,serif;margin:0;color:#a8442a}
+.scrap .q{font-size:22px;line-height:1.28;font-weight:500;user-select:text;-webkit-user-select:text}.scrap .a{font:600 30px/1.1 "Grenze Gotisch",Grenze,serif}
+.scrap .two{display:flex;flex-wrap:wrap;gap:8px}.scrap .two button{flex:1 1 130px;min-height:46px;background:#1a1020;color:#f1ece6;border-radius:10px;padding:4px 10px 6px}
+.scrap.none{background:#1a1020;color:var(--snow);text-align:center}
+</style>
+<section id="ring" class="scr"><div id="count" role="timer" hidden></div><div id="bang" aria-hidden="true"></div><div id="panel" aria-live="polite"></div><div id="cards"></div></section>
+
+<script>
+/* ---------- The cast: ten original figures, each drawn in a 200 x 300 box ---------- */
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
+const L=(d,s,w=2,x='')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const O=(x,y,a,b,f,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" transform="rotate(${r} ${x} ${y})"/>`;
+const M=s=>s+`<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
+const EYES=(y,dx,r,iris,white='#fff6ec')=>`<g class="lid">`+[100-dx,100+dx].map(x=>C(x,y,r,white)+C(x,y,r*.66,iris)+C(x,y,r*.33,'#12090d')+C(x-r*.28,y-r*.3,r*.2,'#fff')).join('')+`</g>`;
+const CLOAK=(a,b,trim)=>P('M100 138C68 140 52 165 45 202L24 290Q100 308 176 290L155 202C148 165 132 140 100 138Z',a)
+ +P('M100 138C132 140 148 165 155 202L176 290Q144 298 112 299C128 250 124 184 100 138Z',b)
+ +L('M62 205L52 292M82 215L80 297M136 205L146 293',b,3)
+ +(trim?P('M26 281L24 290Q100 308 176 290L174 281Q100 298 26 281Z',trim):'');
+const HANDS=(c)=>O(86,214,11,9,c,20)+O(114,214,11,9,c,-20);
+const leaf=(x,y,r,s=1,c='#1f6b4f')=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${P('M0 0Q6 -5 5 -10Q11 -11 9 -18Q14 -21 10 -27Q11 -34 0 -40Q-11 -34 -10 -27Q-14 -21 -9 -18Q-11 -11 -5 -10Q-6 -5 0 0Z',c)+P('M0 0Q6 -5 5 -10Q11 -11 9 -18Q14 -21 10 -27Q11 -34 0 -40Z','#0d3a2f')+L('M0 0V-34','#8fcfae',1)}</g>`;
+const candle=(x,y,h)=>P(`M${x-6} ${y}V${y-h}Q${x} ${y-h-4} ${x+6} ${y-h}V${y}Z`,'#fbe9d6')+P(`M${x+1} ${y}V${y-h-2}L${x+6} ${y-h}V${y}Z`,'#dcb7a6')+P(`M${x} ${y-h-22}Q${x+8} ${y-h-9} ${x} ${y-h-3}Q${x-8} ${y-h-9} ${x} ${y-h-22}Z`,'#ffd76a')+P(`M${x} ${y-h-14}Q${x+4} ${y-h-8} ${x} ${y-h-4}Q${x-4} ${y-h-8} ${x} ${y-h-14}Z`,'#fff')+L(`M${x} ${y-h}v-5`,'#3a1720',1.6);
+
+const CAST=[
+{n:'Osric Tallow',t:'King of the last flame. Every place he leaves goes dark.',s:'Osric',bg:'#6b2a4a',note:62,d:()=>
+ CLOAK('#7b2f58','#521c3d','#f1ddd0')
+ +[58,79,100,121,142].map((x,i)=>candle(x,66-[0,7,10,7,0][i],[16,24,34,24,16][i])).join('')
+ +P('M56 88C54 60 72 50 100 50S146 60 144 88L140 122H60Z','#e9b99f')+P('M100 50C128 50 146 60 144 88L140 122H112C126 100 122 70 100 50Z','#c98e7c')
+ +P('M50 62Q100 44 150 62L148 76Q100 58 52 76Z','#c99a3e')+P('M100 53Q128 53 150 62L148 76Q124 67 100 67Z','#94692a')
+ +P('M56 104Q76 98 100 108Q124 98 144 104C150 130 146 160 138 172Q136 194 131 172Q124 166 122 186Q118 214 112 188Q104 172 100 200Q95 236 90 198Q84 172 79 184Q74 206 70 178Q64 166 60 172C52 156 50 128 56 104Z','#fdf0e0')
+ +P('M100 108Q124 98 144 104C150 130 146 160 138 172Q136 194 131 172Q124 166 122 186Q118 214 112 188Q108 178 105 178C118 150 116 126 100 108Z','#dfc0b0')
+ +O(100,116,9,4,'#5b1c2c')+P('M94 84Q92 102 90 104Q100 111 110 104Q108 102 106 84Z','#d69c86')+EYES(90,21,8.5,'#b5651d')+L('M68 80Q78 74 88 80M112 80Q122 74 132 80','#fdf0e0',5)},
+{n:'Queen Ilex',t:'Rules the dark half of the year. The berries are watching.',s:'Queen Ilex',bg:'#16473b',note:65,d:()=>
+ CLOAK('#1d5a49','#0f3a31','#c5283a')+M(P('M100 142Q70 128 42 150Q48 172 74 180Q92 176 100 160Z','#f6eaea'))+P('M100 142Q130 128 158 150Q152 172 126 180Q108 176 100 160Z','#d3b0bd')
+ +P('M54 92C46 130 48 176 60 200L78 190L74 96ZM146 92C154 130 152 176 140 200L122 190L126 96Z','#2a1020')
+ +P('M62 84C62 54 78 46 100 46S138 54 138 84C138 112 118 138 100 140C82 138 62 112 62 84Z','#f0d9dd')+P('M100 46C122 46 138 54 138 84C138 112 118 138 100 140C118 112 120 70 100 46Z','#cfa3b3')
+ +P('M58 84C56 46 80 40 100 40S144 46 142 84C130 74 112 66 100 56C88 66 70 74 58 84Z','#2a1020')
+ +[[62,66,-62],[72,52,-38],[86,45,-16],[100,42,0],[114,45,16],[128,52,38],[138,66,62]].map(a=>leaf(...a,1.05)).join('')
+ +[[80,52],[100,45],[120,52]].map(([x,y])=>C(x,y,7,'#d92b3c')+C(x,y,3.6,'#fff6ec')+C(x,y,1.8,'#12090d')).join('')
+ +EYES(92,17,7.5,'#c5283a')+L('M74 80Q82 76 91 82M109 82Q118 76 126 80','#2a1020',2.5)+L('M100 96L96 111H102','#b58496',2)+P('M90 122Q96 118 100 121Q104 118 110 122Q100 130 90 122Z','#a3162a')},
+{n:'Wend',t:'Moss elf. Has been asleep since before there were roads.',s:'Wend',bg:'#7f8f4a',note:67,d:()=>
+ CLOAK('#5d7340','#3e5230','#2b3a24')+M(P('M66 92Q36 82 8 52Q16 98 64 116Z','#b9c48c')+P('M60 98Q38 90 20 70Q30 98 60 110Z','#8a6a58'))
+ +P('M60 86C58 54 78 44 100 44S142 54 140 86C138 118 116 142 100 142C84 142 62 118 60 86Z','#c6cf9a')+P('M100 44C126 44 142 54 140 86C138 118 116 142 100 142C120 112 122 70 100 44Z','#98a56c')
+ +P('M54 90C42 40 74 24 100 26S158 40 146 90C140 82 138 74 130 72Q124 80 118 68Q110 76 102 66Q94 78 86 68Q78 80 70 72C62 74 60 82 54 90Z','#3f6b3a')+P('M100 26C126 24 158 40 146 90C140 82 138 74 130 72Q124 80 118 68C116 48 110 34 100 26Z','#29502c')
+ +[[76,32,0],[92,24,0],[116,30,0]].map(([x,y])=>P(`M${x-3} ${y+6}L${x-2} ${y-8}H${x+2}L${x+3} ${y+6}Z`,'#f6eaea')+P(`M${x-11} ${y-7}Q${x} ${y-24} ${x+11} ${y-7}Z`,'#d23a3f')+C(x-3,y-12,2,'#fff')+C(x+4,y-10,1.6,'#fff')).join('')
+ +EYES(94,19,10,'#2f7d58')+P('M69 86Q81 80 92 89L91 93Q80 88 69 92ZM131 86Q119 80 108 89L109 93Q120 88 131 92Z','#98a56c')+L('M100 98L97 112L103 113','#75834e',2.4)+L('M86 124Q100 130 114 122','#5b4a34',2.6)
+ +M(L('M70 176Q82 188 98 180','#a9bb72',5)+leaf(70,172,-60,.5))+C(100,182,6,'#d23a3f')},
+{n:'Sir Tine',t:'Stag knight. Nobody has seen where the antlers stop.',s:'Sir Tine',bg:'#8c939c',note:58,d:()=>
+ CLOAK('#a02734','#6d1626','#33202a')+M(P('M100 146Q66 136 44 166Q52 190 78 192L100 186Z','#c3cad0'))+P('M100 146Q134 136 156 166Q148 190 122 192L100 186Z','#858d98')
+ +M(L('M76 52C58 40 44 26 42 4M60 38C46 40 32 34 24 20M48 22C40 20 34 12 34 2M68 46C54 54 40 54 28 46','#5b3a32',7)+L('M75 50C58 39 46 26 44 6','#9a6a58',2)
+ +L('M26 48V62M25 22V36','#f6eaea',1)+C(26,70,9,'#c99a3e')+C(26,70,5.5,'#7a5018')+C(26,70,3,'#f0cf7a')+P('M22 34h6l-1.6 5v8l1.8 5h-6.4l1.8-5v-8Z','#f6eaea'))
+ +P('M58 100C54 60 74 40 100 38S146 60 142 100L132 138L100 154L68 138Z','#d4dade')+P('M100 38C126 40 146 60 142 100L132 138L100 154Z','#929aa5')
+ +P('M96 40H104V88H96Z','#c99a3e')+P('M62 88L96 94V106L64 102ZM138 88L104 94V106L136 102Z','#160a10')
+ +`<g class="lid">${C(82,98,3.6,'#ff6a4d')+C(118,98,3.6,'#ff6a4d')}</g>`+L('M84 120V134M92 122V140M108 122V140M116 120V134','#33202a',3)+C(66,116,2.5,'#6b737e')+C(134,116,2.5,'#5a626d')
+ +P('M94 186H106V262L100 276L94 262Z','#eef2f4')+P('M100 186H106V262L100 276Z','#a8b0ba')+P('M78 206H122V213H78Z','#c99a3e')+HANDS('#6b737e')},
+{n:'Mother Strix',t:'The owl widow. Knits with other people\u2019s shadows.',s:'Mother Strix',bg:'#3b2540',note:55,d:()=>
+ CLOAK('#2c1c34','#1a0f20','#6b4a62')
+ +P('M44 122C32 60 60 22 100 22S168 60 156 122Q140 158 100 160Q60 158 44 122Z','#4a3050')+P('M100 22C140 22 168 60 156 122Q140 158 100 160C140 120 136 58 100 22Z','#321f38')
+ +P('M100 60C88 36 56 42 54 82C52 116 78 138 100 148C122 138 148 116 146 82C144 42 112 36 100 60Z','#f7ebe0')+P('M100 60C112 36 144 42 146 82C148 116 122 138 100 148C124 116 124 82 100 60Z','#d9b9ae')
+ +M(L('M66 62Q60 78 66 100M74 116Q80 126 90 132','#c79b86',2))+EYES(88,20,13,'#d98a1f','#2c1418')+P('M100 92Q108 104 100 122Q92 104 100 92Z','#5b3a32')
+ +M(P('M58 170L66 178L58 190L50 178Z','#8a6a80')+P('M74 184L81 192L74 204L67 192Z','#8a6a80')+P('M58 204L65 213L58 226L51 213Z','#8a6a80'))
+ +L('M64 240L124 196M136 240L76 196','#f6eaea',3.5)+P('M72 222Q100 210 128 222L124 262Q112 256 104 268Q96 256 88 268Q82 258 76 262Z','#12090d')+HANDS('#d9b9ae')},
+{n:'Rime',t:'Winter\u2019s youngest daughter. She was a river once.',s:'Rime',bg:'#79b3c4',note:74,d:()=>
+ CLOAK('#d4ecf0','#93bfcd','#ffffff')
+ +P('M50 84L40 188L54 168L58 214L70 176L76 200L84 150L116 150L124 200L130 176L142 214L146 168L160 188L150 84C146 48 126 36 100 36S54 48 50 84Z','#eefafa')+P('M100 36C126 36 146 48 150 84L160 188L146 168L142 214L130 176L124 200L116 150C130 110 126 60 100 36Z','#a9d3dd')
+ +P('M64 86C62 58 80 50 100 50S138 58 136 86C136 114 116 138 100 140C84 138 64 114 64 86Z','#a5d2de')+P('M100 50C122 50 138 58 136 86C136 114 116 138 100 140C118 112 120 74 100 50Z','#74aabd')
+ +P('M58 88C60 54 80 46 100 46S140 54 142 88Q126 74 112 58Q90 78 58 88Z','#fff')
+ +[[64,48,-26,30],[80,40,-12,42],[100,38,0,54],[120,40,12,42],[136,48,26,30]].map(([x,y,r,h])=>`<g transform="translate(${x} ${y}) rotate(${r})">${P(`M-6 0L0 ${-h}L6 0Z`,'#e6fbfb')+P(`M0 0L0 ${-h}L6 0Z`,'#8cc3d1')}</g>`).join('')
+ +EYES(94,17,8.5,'#eafcff','#2d5c74')+L('M100 100L97 112H102','#548da3',2)+L('M92 124Q100 121 108 124','#a3222f',3)+L('M74 108L80 116L77 124M82 105V111','#eefafa',1.6)
+ +L('M100 172V232M74 187L126 217M126 187L74 217M100 184l-7 -7M100 184l7 -7M100 220l-7 7M100 220l7 7','#5fa0b5',3)},
+{n:'Old Stook',t:'Made from the last sheaf. Walks once a year, then burns.',s:'Old Stook',bg:'#8a5a3c',note:53,d:()=>
+ P('M100 128C62 132 48 168 40 206L18 286L30 280L36 294L48 284L58 298L70 286L82 300L94 287L106 301L118 287L130 299L142 285L153 296L164 281L182 288L160 206C152 168 138 132 100 128Z','#d2a24c')
+ +P('M100 128C138 132 152 168 160 206L182 288L164 281L153 296L142 285L130 299L118 287L112 294C128 246 124 184 100 128Z','#966a28')
+ +L('M62 176L44 268M76 170L64 280M90 180L84 284M112 180L118 282M126 172L140 278M140 180L158 268','#6e4a1c',2.4)
+ +P('M52 192Q100 214 148 192L150 204Q100 227 50 204Z','#6e4a1c')+L('M54 198Q100 219 146 198','#e9c77c',2)
+ +P('M64 34L52 2L72 24L74 -10L86 20L98 -14L106 20L122 -10L124 24L146 0L136 34Z','#e3b863')+P('M100 20L106 20L122 -10L124 24L146 0L136 34H104Z','#a87a30')
+ +P('M100 24C62 24 46 60 50 100C52 134 74 152 100 152S148 134 150 100C154 60 138 24 100 24Z','#dcb05a')+P('M100 24C138 24 154 60 150 100C148 134 126 152 100 152C132 118 132 62 100 24Z','#a87a30')
+ +M([44,60,76,120,136].map(y=>L(`M56 ${y}l10 8 10 -8 10 8 10 -8`,'#7d5620',2.2)).join(''))
+ +P('M58 82Q78 74 94 86Q92 106 76 106Q60 104 58 82ZM142 82Q122 74 106 86Q108 106 124 106Q140 104 142 82Z','#1f130a')+EYES(93,24,7,'#c5562a','#ffe9b8')
+ +L('M86 126Q100 118 114 126','#1f130a',4)+M(P('M60 140C70 152 86 158 100 158V166C82 166 66 160 54 150Z','#a8442a'))+HANDS('#b98a3a')+leaf(86,206,196,.7)+leaf(114,206,164,.7)},
+{n:'Grey Merrin',t:'She knocks at every door and rhymes until you let her in.',s:'Grey Merrin',bg:'#5c6a86',note:69,d:()=>
+ CLOAK('#e6e2dc','#aaa6b4','#6d6a80')
+ +M(P('M62 66C40 100 38 150 46 206L54 196L58 212C56 160 60 120 74 92Z','#a8442a')+P('M70 80C54 116 54 160 64 220L70 210L77 222C70 170 72 130 82 100Z','#2f5a5a')+P('M80 110C70 150 72 190 80 232L86 224L91 234C84 190 84 150 92 120Z','#c99a3e'))
+ +M(P('M66 40C54 28 54 8 62 -8C74 4 82 18 82 34Z','#f1e8da')+P('M69 32C62 22 62 10 64 2C71 12 74 20 75 30Z','#6d5a52'))
+ +P('M100 18C74 18 58 34 60 62C60 84 72 98 76 122C78 146 80 168 100 172C120 168 122 146 124 122C128 98 140 84 140 62C142 34 126 18 100 18Z','#f6efe2')+P('M100 18C126 18 142 34 140 62C140 84 128 98 124 122C122 146 120 168 100 172C112 140 118 70 100 18Z','#cbbcae')
+ +P('M64 60Q80 50 92 68Q90 86 76 86Q64 80 64 60ZM136 60Q120 50 108 68Q110 86 124 86Q136 80 136 60Z','#1a1020')
+ +`<g class="lid">${C(79,70,6.5,'#8fd3c4')+C(121,70,6.5,'#8fd3c4')+C(79,70,2.6,'#1a1020')+C(121,70,2.6,'#1a1020')}</g>`
+ +P('M90 126Q94 134 91 146Q84 140 90 126ZM110 126Q106 134 109 146Q116 140 110 126Z','#1a1020')+L('M100 24V58L95 70L100 84V112','#a8998c',1.8)
+ +L('M82 156Q100 164 118 156','#1a1020',2.4)+[88,94,100,106,112].map(x=>L(`M${x} 156v9`,'#1a1020',1.6)).join('')
+ +[[70,26,-48],[84,18,-20],[100,15,0],[116,18,20],[130,26,48]].map(([x,y,a])=>leaf(x,y,a,.62,'#4f7350')).join('')+C(92,16,4.5,'#c23a30')+C(108,16,4.5,'#c23a30')},
+{n:'Dunn Clapper',t:'Bell dwarf. If he rings, something under the ice answers.',s:'Dunn Clapper',bg:'#3d6470',note:50,d:()=>
+ CLOAK('#35525e','#213842','#b5803a')+M(P('M44 176Q28 196 34 226L58 224L64 178Z','#4a6d7a'))
+ +P('M54 96C54 64 74 58 100 58S146 64 146 96L140 130H60Z','#d99a80')+P('M100 58C130 58 146 64 146 96L140 130H114C126 104 122 76 100 58Z','#b06e5c')
+ +P('M52 108C70 100 86 112 100 116C114 112 130 100 148 108C158 150 140 178 128 196L118 252L108 206L100 262L92 206L82 252L72 196C60 178 42 150 52 108Z','#c4512e')+P('M100 116C114 112 130 100 148 108C158 150 140 178 128 196L118 252L108 206L100 262C112 200 118 150 100 116Z','#8e3220')
+ +L('M70 134Q76 170 80 196M88 140Q90 176 90 200M112 140Q110 176 110 200M130 134Q124 170 120 196','#e98158',2.4)
+ +P('M76 196h12v8H76ZM112 196h12v8H112ZM94 206h12v8H94Z','#d6a740')+[82,118,100].map((x,i)=>C(x,[254,254,264][i],6,'#d6a740')+L(`M${x-4} ${[255,255,265][i]}h8`,'#5b3a18',1.6)).join('')
+ +O(100,106,12,9,'#e8866c')+EYES(92,22,7.5,'#3d7f94')+L('M66 82L90 86M134 82L110 86','#c4512e',7)
+ +P('M44 80C58 72 58 26 74 14Q100 0 126 14C142 26 142 72 156 80Q100 66 44 80Z','#d6a740')+P('M100 5Q114 6 126 14C142 26 142 72 156 80Q130 74 108 73C118 48 114 20 100 5Z','#9b6d25')+L('M62 58Q100 46 138 58M60 64Q100 52 140 64','#7a5018',2)+L('M92 6Q100 -10 108 6','#9b6d25',5)},
+{n:'Vesper Russet',t:'Fox ranger. Knows every path except the way home.',s:'Vesper',bg:'#d9704a',note:71,d:()=>
+ CLOAK('#27463f','#162d29','#0d1f1c')
+ +P('M100 14C60 20 40 64 44 108Q48 152 100 158Q152 152 156 108C160 64 140 20 100 14Z','#2f5a4e')+P('M100 14C140 20 160 64 156 108Q152 152 100 158C140 120 136 50 100 14Z','#1b3a33')
+ +M(P('M60 72L56 26L90 54Z','#d8552e')+P('M65 62L63 40L80 54Z','#33141a'))
+ +P('M58 78Q72 48 100 50Q128 48 142 78Q138 108 112 128L100 142L88 128Q62 108 58 78Z','#e8683a')+P('M100 50Q128 48 142 78Q138 108 112 128L100 142C114 110 114 74 100 50Z','#b8431f')
+ +M(P('M58 82Q78 92 92 104L100 142L86 128Q62 110 58 82Z','#fdf1e8'))+P('M142 82Q122 92 108 104L100 142L114 128Q138 110 142 82Z','#e0bdb0')
+ +EYES(86,19,7,'#d7b52c')+M(L('M68 78Q78 72 90 86','#33141a',3))+O(100,136,7,5.5,'#1c0a10')
+ +P('M58 164Q100 188 142 164L138 182Q100 204 62 182Z','#c5283a')+P('M112 184L132 178L138 234L126 228L118 238Z','#a01c2e')
+ +L('M150 120Q176 200 150 280','#7a4a34',5)+L('M150 120L150 280','#f6eaea',1)}
+];
+const svgOf=(c,vb='0 -14 200 318',cls='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="${cls}" aria-hidden="true">${c.d()}</svg>`;
+</script>
+<script src="sound.js"></script>
+<script src="world.js"></script>
+<script src="riddles.js"></script>
+<script src="link.js"></script>
+<script src="ring.js"></script>
+</body></html>
