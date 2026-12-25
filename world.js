@@ -1,5 +1,5 @@
 /* ---------- World: one canvas behind every screen ---------- */
-const cv=document.getElementById('world'),g=cv.getContext('2d');
+const cv=document.getElementById('world');let g=cv.getContext('2d');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W=0,H=0,U=1,mode='gate',ft=0,sel=0,hero=[];
 const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ease=x=>(x=cl(x),x*x*(3-2*x)),span=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k;
@@ -74,19 +74,23 @@ function room(T,k,open){ // a hall where the forest hangs from the ceiling
   g.strokeStyle='#472a42';g.lineWidth=2;for(let i=-9;i<=9;i++){g.beginPath();g.moveTo(cx+i*s*.62,0);g.lineTo(cx+i*s*.62,fy);g.stroke()}
   for(const [im,n,h,y] of [[TREE.mid[0],9,.3,0],[TREE.near[1],7,.25,-.05]])for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*Math.max(W,430)/(n-1.4),hh=H*h*(.8+.3*Math.abs(Math.sin(i*2.3)));g.save();g.translate(x,y*H);g.rotate(Math.sin(T*.5+i)*.025);g.scale(1,-1);g.drawImage(im,-hh*.234,-hh*1.0,hh*.469,hh);g.restore()}
   g.fillStyle='#140c1b';g.fillRect(0,fy,W,H);g.fillStyle='#2a1a33';for(let i=-12;i<12;i+=2){g.beginPath();g.moveTo(cx+i*s*.45,fy);g.lineTo(cx+(i+1)*s*.45,fy);g.lineTo(cx+(i+1)*s*1.5,H);g.lineTo(cx+i*s*1.5,H);g.fill()}
-  // the mound, with two stone doorways in it
-  g.fillStyle='#120b19';g.beginPath();g.moveTo(cx-s*3.1,fy+2);g.bezierCurveTo(cx-s*2.4,fy-s*3.5,cx+s*2.4,fy-s*3.5,cx+s*3.1,fy+2);g.fill();
-  g.fillStyle='#bcc3d6';g.beginPath();g.moveTo(cx-s*2.2,fy-s*1.7);g.bezierCurveTo(cx-s*1.25,fy-s*3.02,cx+s*1.25,fy-s*3.02,cx+s*2.2,fy-s*1.7);g.quadraticCurveTo(cx+s*1.5,fy-s*2.2,cx+s*.9,fy-s*2.3);g.quadraticCurveTo(cx+s*.3,fy-s*2.56,cx-s*.3,fy-s*2.36);g.quadraticCurveTo(cx-s*1.1,fy-s*2.48,cx-s*2.2,fy-s*1.7);g.fill();
+  // the mound, with three stone doorways in it
+  const e=s*1.5;g.fillStyle='#120b19';g.beginPath();g.moveTo(cx-s*2.4,fy+2);g.bezierCurveTo(cx-s*1.9,fy-s*3,cx+s*1.9,fy-s*3,cx+s*2.4,fy+2);g.fill();
+  g.fillStyle='#bcc3d6';g.beginPath();g.moveTo(cx-e*1.12,fy-s*1.78);g.bezierCurveTo(cx-s*1,fy-s*2.56,cx+s*1,fy-s*2.56,cx+e*1.12,fy-s*1.78);g.quadraticCurveTo(cx+s*1.1,fy-s*2,cx+s*.7,fy-s*2.02);g.quadraticCurveTo(cx+s*.2,fy-s*2.2,cx-s*.3,fy-s*2.06);g.quadraticCurveTo(cx-s*.9,fy-s*2.14,cx-e*1.12,fy-s*1.78);g.fill();
   const slab=(x,y,w,h)=>{g.fillStyle='#7d7a92';g.beginPath();g.moveTo(x,y+h);g.lineTo(x+w*.04,y+h*.04);g.lineTo(x+w*.9,y);g.lineTo(x+w,y+h);g.fill();g.fillStyle='#514d66';g.beginPath();g.moveTo(x+w*.72,y+h);g.lineTo(x+w*.68,y+h*.02);g.lineTo(x+w*.9,y);g.lineTo(x+w,y+h);g.fill()};
-  slab(cx-s*1.86,fy-s*1.9,s*.33,s*1.95);slab(cx-s*.2,fy-s*1.9,s*.4,s*1.95);slab(cx+s*1.54,fy-s*1.9,s*.33,s*1.95);
-  for(let q=0;q<3;q++){spiral(cx-s*1.72,fy-s*(.4+q*.55),s*.1,'#d5d3e0',2);spiral(cx-s*.03,fy-s*(.4+q*.55),s*.12,'#d5d3e0',2,-1);spiral(cx+s*1.66,fy-s*(.4+q*.55),s*.1,'#d5d3e0',2)}
-  slab(cx-s*2,fy-s*2.22,s*4,s*.36);for(let i=-3;i<3;i++)spiral(cx+(i+.4)*s*.58,fy-s*2.03,s*.11,'#d5d3e0',2,i%2?1:-1);
-  [[-1,open],[1,cl(open*1.25-.25)]].forEach(([q,o],k)=>{const x=cx+q*s*.87,w=s*.6,h=s*1.82,arch=()=>{g.beginPath();g.moveTo(x-w,fy);g.lineTo(x-w,fy-h+w);g.arc(x,fy-h+w,w,Math.PI,0);g.lineTo(x+w,fy);g.closePath()};
-    if(o>.01){g.globalAlpha=.5*o;g.fillStyle=k?'#d6dcf0':'#e88a4e';g.beginPath();g.moveTo(x-w,fy);g.lineTo(x+w,fy);g.lineTo(x+w*1.3+q*s*.35,H);g.lineTo(x-w*1.3+q*s*.35,H);g.fill();g.globalAlpha=1}
-    g.save();arch();g.clip();(k?peekField:peekForest)(x,fy,w,h,T);
+  for(const q of[-1.5,-.5,.5,1.5]){slab(cx+q*s-s*.1,fy-s*1.68,s*.2,s*1.72);for(let k=0;k<3;k++)spiral(cx+q*s-s*.02,fy-s*(.35+k*.5),s*.07,'#d5d3e0',1.6,k%2?1:-1)}
+  slab(cx-s*1.68,fy-s*1.92,s*3.36,s*.27);for(let i=-3;i<3;i++)spiral(cx+(i+.42)*s*.5,fy-s*1.785,s*.08,'#d5d3e0',1.8,i%2?1:-1);
+  [-1,0,1].forEach((q,k)=>{const o=cl(open*1.5-k*.25),x=cx+q*s,w=s*.38,h=s*1.6,arch=()=>{g.beginPath();g.moveTo(x-w,fy);g.lineTo(x-w,fy-h+w);g.arc(x,fy-h+w,w,Math.PI,0);g.lineTo(x+w,fy);g.closePath()};
+    if(o>.01){g.globalAlpha=.5*o;g.fillStyle=['#e88a4e','#d6dcf0','#c54a78'][k];g.beginPath();g.moveTo(x-w,fy);g.lineTo(x+w,fy);g.lineTo(x+w*1.2+q*s*.5,H);g.lineTo(x-w*1.2+q*s*.5,H);g.fill();g.globalAlpha=1}
+    g.save();arch();g.clip();[peekForest,peekField,peekRevel][k](x,fy,w,h,T);
     // the leaf swings open and stays ajar
-    const lw=w*2*(1-o*.86),lx=q<0?x-w:x+w-lw;g.fillStyle='#4a3a35';g.fillRect(lx,fy-h,lw,h);g.fillStyle='#2f2422';for(let i=1;i<4;i++)g.fillRect(lx+lw*i/4-1,fy-h,2.5,h);g.fillStyle='#d6a740';g.beginPath();g.arc(q<0?lx+lw*.86:lx+lw*.14,fy-h*.44,s*.05,0,7);g.fill();if(o<.5)eye(lx+lw*.5,fy-h*.72,lw*.16,span((T+k*2)%6,.2,.6)*(1-span((T+k*2)%6,5.5,5.9)),0,.5,'#d6a740');
-    g.restore();g.strokeStyle='#0c0711';g.lineWidth=s*.05;arch();g.stroke()})}
+    const lw=w*2*(1-o*.87),lx=k<2?x-w:x+w-lw;g.fillStyle='#4a3a35';g.fillRect(lx,fy-h,lw,h);g.fillStyle='#2f2422';for(let i=1;i<4;i++)g.fillRect(lx+lw*i/4-1,fy-h,2.5,h);g.fillStyle='#d6a740';g.beginPath();g.arc(k<2?lx+lw*.84:lx+lw*.16,fy-h*.44,s*.035,0,7);g.fill();if(o<.5)eye(lx+lw*.5,fy-h*.72,lw*.16,span((T+k*2)%6,.2,.6)*(1-span((T+k*2)%6,5.5,5.9)),0,.5,'#d6a740');
+    g.restore();g.strokeStyle='#0c0711';g.lineWidth=s*.035;arch();g.stroke()})}
+// through the third door: lights, confetti and something dancing
+function peekRevel(x,y,w,h,T){g.fillStyle='#4a1d4a';g.fillRect(x-w,y-h,w*2,h);g.fillStyle='#a8344a';const cy=y-h*.5;for(let k=0;k<9;k++){const a=T*.35+k/9*6.283;g.beginPath();g.moveTo(x,cy);g.lineTo(x+Math.cos(a)*h,cy+Math.sin(a)*h);g.lineTo(x+Math.cos(a+.35)*h,cy+Math.sin(a+.35)*h);g.fill()}
+  const c=['#e8b75a','#8fd3c4','#fff1c4','#d8542f'];g.fillStyle='#2a1235';g.beginPath();g.ellipse(x,y+h*.05,w*1.5,h*.2,0,0,7);g.fill();
+  if(window.Revel_beast){const b=Math.abs(Math.sin(T*5));window.Revel_beast(x-w*.42,y-h*.06-b*h*.07,w*.85,1,true,4,T*.6);Imp(x+w*.4,y-h*.05-Math.abs(Math.cos(T*5))*h*.07,w*.8,-1,false,0,T,{up:1})}
+  for(let i=0;i<26;i++){const v=(i*.37+T*(.16+i%5*.04))%1;g.save();g.translate(x+w*(((i*53)%100)/50-1),y-h+v*h);g.rotate(T*3+i);g.scale(1,Math.cos(T*6+i));g.fillStyle=c[i%4];g.fillRect(-w*.05,-w*.035,w*.1,w*.07);g.restore()}}
 // through the left door: the clearing, the old sun and the sticks
 function peekForest(x,y,w,h,T){let gr=g.createLinearGradient(0,y-h,0,y);gr.addColorStop(0,'#2c1d3a');gr.addColorStop(.6,'#a34e44');gr.addColorStop(1,'#eda45c');g.fillStyle=gr;g.fillRect(x-w,y-h,w*2,h);
   moon(x+w*.12,y-h*.62,w*.36,span((T+1)%7,1,1.6)*(1-span((T+1)%7,5.4,6)),T);for(let i=-2;i<=2;i++)tree(TREE.far[0],x+i*w*.42,y-h*.2,h*(.4+.07*Math.abs(i)));tree(TREE.mid[0],x-w*.75,y-h*.13,h*.72);tree(TREE.mid[1],x+w*.8,y-h*.13,h*.78);
@@ -99,7 +103,7 @@ function peekField(x,y,w,h,T){let gr=g.createLinearGradient(0,y-h,0,y);gr.addCol
   tree(TREE.near[0],x+w*1.05,y-h*.3,h*.6);tree(TREE.near[2],x-w*1.05,y-h*.42,h*.5);tree(TREE.near[0],x+w*1.1,y+h*.05,h*.7);
   const u=(T%3.4)/2.2;if(u<1){const p=v=>[x-w*.35+v*w*.75,y-h*(.12+.62*v)-Math.sin(v*3.14)*h*.16];for(let i=1;i<8;i++){const v=u-i*.03;if(v>0){const[a,b]=p(v);g.globalAlpha=.6-i*.07;g.fillStyle='#fff8e6';g.beginPath();g.arc(a,b,w*.055,0,7);g.fill()}}g.globalAlpha=1;const[a,b]=p(u);g.save();g.translate(a,b);g.rotate(T*11);g.fillStyle='#b37d4c';g.fillRect(-w*.06,-w*.1,w*.12,w*.2);g.fillStyle='#e9c08a';g.fillRect(-w*.085,-w*.13,w*.17,w*.09);g.restore()}
   if(window.Imp){const a=Math.sin(T*.5)*.5;Imp(x-w*.1+a*w*.5,y-h*.05,w*.62,Math.cos(T*.5)<0?-1:1,Math.abs(Math.cos(T*.5))>.35,(T/12.566|0)%2?0:2,T,{up:1})}}
-const doors=()=>{const s=Math.min(W*.25,H*.15,140),y=H*.585;return{s,y}};
+const doors=()=>({s:Math.min(W*.31,H*.155,165),y:H*.5}); // s: distance from one door to the next, y: the threshold
 
 const LEN=19,CAPS=[[.5,2.9,'Tonight is the longest night.'],[3.7,6.1,'The trees have been counting you.'],[6.9,8.9,'Hold very still.'],[11.4,13.6,'It is only the year, turning over.']];
 const CUES=[[0,'go'],[.15,'pullback'],[2.9,'lean'],[3.4,'blinkL'],[3.72,'blinkR'],[4.04,'blinkL'],[4.36,'blinkR'],[4.5,'lean'],[4.68,'blinkL'],[5,'blinkR'],[5.6,'sunrush'],[6.1,'moon'],[7.5,'hand'],[8.8,'close'],[9.7,'grab'],[10.5,'fall'],[14.7,'land'],[16.5,'door'],[17.1,'daylight']];
@@ -118,7 +122,7 @@ function filmFrame(T){const t=ft,cx=W/2;
     if(turn>.55){g.globalAlpha=(turn-.55)/.45;g.fillStyle='#1a1020';g.fillRect(0,0,W,H);g.globalAlpha=1}
   }else if(t<15){const k=t-10.6;rings(k,1);const sz=H*mix(.34,.17,span(t,10.6,14.6));figure(cx+Math.sin(k*1.7)*W*.08,H*.46+sz*.5*Math.cos(k*1.5),sz,k*1.5);
     const a=Math.max(1-span(t,10.6,11.1),span(t,14.3,15));g.globalAlpha=a;g.fillStyle='#1a1020';g.fillRect(0,0,W,H);g.globalAlpha=1}
-  else{const op=span(t,16.6,18.6);room(T,1,op);const{s,y:dy}=doors(),y=dy+s*.62,dr=span(t,15,15.55),h=s*1.12;g.fillStyle='#08050c';g.globalAlpha=.6*dr;g.beginPath();g.ellipse(W/2,y,h*.28,h*.05,0,0,7);g.fill();g.globalAlpha=1;figure(W/2,mix(-20,y,dr*dr),h,(1-dr)*-.5);
+  else{const op=span(t,16.6,18.6);room(T,1,op);const{y:dy}=doors(),y=Math.min(H-212,dy+58+H*.17),dr=span(t,15,15.55),h=Math.min(H*.2,y-dy-56);g.fillStyle='#08050c';g.globalAlpha=.6*dr;g.beginPath();g.ellipse(W/2,y,h*.28,h*.05,0,0,7);g.fill();g.globalAlpha=1;if(h>62||dr<1)figure(W/2,mix(-20,y,dr*dr),Math.max(h,60),(1-dr)*-.5);
     flakes(T,.4);const a=1-span(t,15,15.6);if(a>0){g.globalAlpha=a;g.fillStyle='#1a1020';g.fillRect(0,0,W,H);g.globalAlpha=1}}
 }
 let PY=.6,PH=300; // where the figure stood on the choosing screen, so the film picks it up in place
@@ -151,7 +155,7 @@ $('be').onclick=begin;$('again').onclick=begin;$('other').onclick=toPick;$('skip
 $('sound').onclick=e=>{e.currentTarget.setAttribute('aria-pressed',Snd.toggle())};
 document.addEventListener('visibilitychange',()=>document.hidden?Snd.sleep():Snd.wake());addEventListener('pointerdown',()=>Snd.wake());
 // the two doorways are real buttons laid over the drawing
-function placeDoors(){const{s,y}=doors();[...document.querySelectorAll('#end .door')].forEach((b,k)=>{b.style.cssText=`left:${W/2+(k?1:-1)*s*.87-s*.82}px;top:${y-s*1.85}px;width:${s*1.64}px;height:${s*1.85+54}px`})}
+function placeDoors(){const{s,y}=doors();[...document.querySelectorAll('#end .door')].forEach((b,k)=>{b.style.cssText=`left:${W/2+(k-1.5)*s}px;top:${y-s*1.6}px;width:${s}px;height:${s*1.6+54}px`})}
 addEventListener('resize',()=>{fit();place();placeDoors()});
 let saved=0;try{saved=+localStorage.getItem('trees-who')||0}catch{}
 choose(saved,false);fit();

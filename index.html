@@ -2,12 +2,12 @@
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Night the Trees Came In</title>
-<meta name="claude:search" content="A surreal, eerie winter solstice game for two to four phones. Each player picks one of ten strange folk-tale characters, watches a short animation, then joins a circle in the snow under a three-letter name. Neighbours pull birch sticks like crackers, and each winner gets a bang and a spooky riddle. In level two they pop corks across a snowy field while satyrs, pixies and other small creatures chase them. Each game waits behind its own stone door. Dusk sky, standing stones, live drum, chant and lyre music. A multiplayer party game that opens from one link.">
+<meta name="claude:search" content="A surreal, eerie winter solstice game for two to four phones. Each player picks one of ten strange folk-tale characters, watches a short animation, then joins a circle in the snow under a three-letter name. Neighbours pull birch sticks like crackers, and each winner gets a bang and a spooky riddle. In level two they pop corks across a snowy field while satyrs, pixies and other small creatures chase them. In the third game they race to pop party poppers carried by a swarm of animals, launch together on a countdown and celebrate. Each game waits behind its own stone door. Dusk sky, standing stones, live drum, chant and lyre music. A multiplayer party game that opens from one link.">
 <meta name="robots" content="noindex"><meta property="og:title" content="The Night the Trees Came In"><meta property="og:description" content="It is the longest night. Come and pull a stick, then pop a cork."><meta property="og:image" content="icon-512.png"><meta name="theme-color" content="#1f1529">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="The Trees">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<script>const BUILD='6';
+<script>const BUILD='7';
 // if a newer version has been uploaded, fetch it by itself, but never in the middle of a game
 (()=>{const look=()=>{if(document.hidden)return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^[0-9]+$/.test(t)||t===BUILD)return;const s=window.Ring_state?.();if(s&&!['wait','menu'].includes(s))return;let last=0;try{last=+sessionStorage.getItem('trees-fresh')||0;if(Date.now()-last<60000)return;sessionStorage.setItem('trees-fresh',Date.now())}catch{return}location.reload()}).catch(()=>{})};addEventListener('load',look);document.addEventListener('visibilitychange',look);setInterval(look,60000)})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
@@ -78,16 +78,16 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 #end{justify-content:space-between;text-align:center}
 #sign{display:grid;gap:10px;background:#1a1020;border-radius:22px;padding:14px 16px 6px}.nick{display:flex;gap:6px;justify-content:center;align-items:center}
 #nick{width:150px;height:62px;text-align:center;text-transform:uppercase;font:500 42px/1 Grenze,Georgia,serif;letter-spacing:.06em;color:var(--spruce);background:var(--snow);border:0;border-radius:10px;padding:0 0 6px .06em}#nick:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
-#end h2{font-size:clamp(32px,9.4vw,44px);margin-top:min(56px,7vh)}
+#end h2{font-size:clamp(27px,7.7vw,40px);margin-top:min(56px,7.4vh)}
 #end{max-width:none;padding-inline:max(18px,calc(50% - 222px))}
-.door{position:absolute;padding:0;display:flex;align-items:flex-end;justify-content:center;border-radius:80px 80px 8px 8px}.door span{font:600 21px/1.02 "Grenze Gotisch",Grenze,serif;color:var(--snow);background:#1a1020;border-radius:14px;padding:6px 11px 9px;max-width:104px;text-align:center}.door:active span{background:var(--mint);color:var(--spruce)}
+.door{position:absolute;padding:0;display:flex;align-items:flex-end;justify-content:center;border-radius:80px 80px 8px 8px}.door span{font:600 19px/1.02 "Grenze Gotisch",Grenze,serif;color:var(--snow);background:#1a1020;border-radius:14px;padding:6px 9px 9px;max-width:100px;text-align:center}.door:active span{background:var(--mint);color:var(--spruce)}
 #sign .row{display:flex;justify-content:center;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <section id="film" class="scr"><p id="cap" aria-live="polite"></p><button class="quiet" id="skip">Skip</button></section>
 <section id="end" class="scr">
 <h2></h2>
-<button type="submit" form="sign" value="1" class="door"><span>Sticks and riddles</span></button><button type="submit" form="sign" value="2" class="door"><span>Cork popping</span></button>
+<button type="submit" form="sign" value="1" class="door"><span>Sticks and riddles</span></button><button type="submit" form="sign" value="2" class="door"><span>Cork popping</span></button><button type="submit" form="sign" value="3" class="door"><span>The revel</span></button>
 <form id="sign" autocomplete="off"><label for="nick">Your name in the circle</label>
 <div class="nick"><input id="nick" maxlength="3" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="quiet" id="reroll">Another name</button></div>
 <div class="row"><button type="button" class="quiet" id="again">Watch again</button><button type="button" class="quiet" id="other">Be someone else</button></div></form>
@@ -104,8 +104,11 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 #panel h2{font-size:27px}#panel .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #panel .go{font:500 21px/1.1 Grenze,Georgia,serif;padding:6px 8px 9px}#panel .go[aria-pressed=true]{background:#4b3a52;color:var(--snow)}
 #panel .pull{min-height:92px;font:600 46px/1 "Grenze Gotisch",Grenze,serif;background:#d8542f;color:#fff6ec;touch-action:none}
-#fizz{height:26px;border-radius:13px;background:linear-gradient(90deg,#3c2f49 0 62%,#7a5a3a 62% 82%,#e8b75a 82% 97%,#d8542f 97%);overflow:hidden;position:relative}#fizz i{position:absolute;inset:0;background:#fff8e6;width:100%;transform:scaleX(var(--p,0));transform-origin:left;opacity:.9;border-right:3px solid #fff}#fizz.hot{animation:jig .09s infinite alternate}@keyframes jig{from{transform:translate(-1px,1px)}to{transform:translate(2px,-1px)}}
+#fizz{height:26px;border-radius:13px;background:linear-gradient(90deg,#3c2f49 0 30%,#5e4a4a 30% 70%,#8a683c 70% 88%,#e8b75a 88%);overflow:hidden;position:relative}#fizz i{position:absolute;inset:0;background:#fff8e6;width:100%;transform:scaleX(var(--p,0));transform-origin:left;opacity:.9;border-right:3px solid #fff}#fizz.hot{animation:jig .09s infinite alternate}@keyframes jig{from{transform:translate(-1px,1px)}to{transform:translate(2px,-1px)}}
 #panel .game,.next .game{display:grid;justify-items:center;gap:1px;padding:7px 7px 5px;font:500 18px/1.1 Grenze,Georgia,serif;background:#6d6a80;color:var(--snow);border-radius:58px 58px 8px 8px}.game svg{width:100%;height:78px;border-radius:50px 50px 3px 3px;display:block}.game small{font-size:15px;line-height:1.2;min-height:1.2em}#panel .game[aria-pressed=true],.next .game[aria-pressed=true]{background:var(--mint);color:var(--spruce);box-shadow:0 0 0 3px #d8542f}
+#panel .three,.next .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.three .game{font-size:16px!important;align-content:start;padding:6px 6px 4px!important}.three .game svg{height:66px}.three .game span{min-height:2.2em;display:grid;place-items:center}
+#fizz.over{background:#d8542f;box-shadow:0 0 0 4px #ffd98a}#fizz.over i{background:#ffd24a}
+.keep{min-height:46px;background:#1a1020;color:#f1ece6;border-radius:10px;padding:4px 14px 6px;justify-self:start}
 .next{background:#1a1020;border-radius:22px;padding:12px 14px;display:grid;gap:9px;text-align:center}.next h3{margin:0;font:600 25px/1 "Grenze Gotisch",Grenze,serif}.next .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #ring button{-webkit-touch-callout:none}
 .table{display:grid;gap:9px}.row2{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:20px;align-items:baseline}.row2 b{font-weight:500}.row2 span{font-variant-numeric:tabular-nums}.row2 i{grid-column:1/-1;height:9px;border-radius:5px;background:#b9a99c}.row2.me i{background:#d8542f}
@@ -224,10 +227,11 @@ const CAST=[
 ];
 const svgOf=(c,vb='0 -14 200 318',cls='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="${cls}" aria-hidden="true">${c.d()}</svg>`;
 </script>
-<script src="sound.js?v=6"></script>
-<script src="world.js?v=6"></script>
-<script src="riddles.js?v=6"></script>
-<script src="link.js?v=6"></script>
-<script src="cork.js?v=6"></script>
-<script src="ring.js?v=6"></script>
+<script src="sound.js?v=7"></script>
+<script src="world.js?v=7"></script>
+<script src="riddles.js?v=7"></script>
+<script src="link.js?v=7"></script>
+<script src="cork.js?v=7"></script>
+<script src="revel.js?v=7"></script>
+<script src="ring.js?v=7"></script>
 </body></html>
