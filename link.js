@@ -7,7 +7,7 @@ const RELAYS=window.TEST_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker
 const Link=(()=>{
 let hear=()=>{},room=null,n=Date.now()%1e9;const me=Math.random().toString(36).slice(2,10),seen={},socks=[];
 const extra=(new URLSearchParams(location.search).get('ring')||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20);
-const topic='trees-came-in/'+CIRCLE+(extra?'-'+extra:'');
+const topic='trees-came-in/2/'+CIRCLE+(extra?'-'+extra:'');
 function take(m){if(!m||typeof m!=='object'||m.k===me||typeof m.k!=='string'||typeof m.n!=='number')return;if(m.n<=(seen[m.k]||0))return;seen[m.k]=m.n;hear(m.d)}
 // a very small MQTT client: connect, subscribe, publish, ping
 const enc=new TextEncoder(),dec=new TextDecoder();

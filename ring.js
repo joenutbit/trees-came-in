@@ -1,4 +1,5 @@
-/* ---------- The circle: two to four players, a stick between each pair of neighbours, one pull ----------
+/* ---------- The circle: two to four players, a stick between each pair of neighbours, one pull.
+   Then level two, the corks, which lives in cork.js. Then round again.
    One phone keeps the score (whoever has been here longest). If it leaves, the next one takes over.
    Every phone repeats what it is doing every two seconds, so a lost message mends itself. */
 const Ring=(()=>{
@@ -7,7 +8,7 @@ const sticks=n=>n<2?[]:n===2?[[0,1]]:Array.from({length:n},(_,i)=>[i,(i+1)%n]);
 const BEATS=[1.1,2.1,3.1],LATE=2.2,GONE=12000,QUIET=6000;
 const NAMES='ASH YEW ELM OAK FIR IVY BAY RUE HAW SOL EVE ROE OWL ELK FOX HEN RAM DEW FOG ICE SKY MUD RYE OAT FEN TOR SAP MAY NYX WYN ORM UNA'.split(' ');
 const $=i=>document.getElementById(i),clock=()=>performance.now()/1000,rand=a=>a[Math.random()*a.length|0];
-let id=null,nick='',peers={},S=null,joined=0,t0=0,phaseAt=0,shown='',I={r:0,h:0,p:-1,m:-1,o:[0,0,0,0],b:0},due=0,live=false,lastTick=0,hostCount=0,uiKey='',beatN=0,pulledAt=0,sparks=[],E=null,heardBang=-1;
+let id=null,nick='',peers={},S=null,joined=0,t0=0,phaseAt=0,shown='',I={r:0,h:0,p:-1,m:-1,o:[0,0,0,0],b:0,c:-1},due=0,live=false,lastTick=0,hostCount=0,uiKey='',beatN=0,pulledAt=0,sparks=[],E=null,heardBang=-1;
 try{id=sessionStorage.getItem('trees-id')}catch{}
 id=id||Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('trees-id',id)}catch{}
 
@@ -19,21 +20,22 @@ function hostId(){const now=Date.now();return Object.values(peers).filter(p=>p.i
 let upAt=0; // give the others a moment to answer before deciding this phone is alone
 const amHost=()=>live&&!document.hidden&&hostId()===id&&Date.now()-joined>(upAt>=joined?Math.min(6000,upAt-joined+2800):6000);
 function note(m){if(typeof m.id!=='string'||m.id===id||m.id.length>12)return;const i=m.i||{};
-  peers[m.id]={id:m.id,n:clean(m.n)||'???',w:int(m.w,0,9),j:+m.j||0,s:Date.now(),i:{r:int(i.r,0,1e6),h:int(i.h,0,15),p:typeof i.p==='number'?Math.min(1,i.p):-1,m:int(i.m,-1,1e6),o:[0,1,2,3].map(k=>int(i.o?.[k],0,2)),b:i.b?1:0}}}
-function okState(s){return s&&Array.isArray(s.seats)&&s.seats.length<=MAX&&s.seats.every(p=>p&&typeof p.id==='string')&&['wait','gather','count','bang'].includes(s.ph)&&Array.isArray(s.hold)&&Array.isArray(s.res)}
+  peers[m.id]={id:m.id,n:clean(m.n)||'???',w:int(m.w,0,9),j:+m.j||0,s:Date.now(),i:{r:int(i.r,0,1e6),h:int(i.h,0,15),p:typeof i.p==='number'?Math.min(1,i.p):-1,m:int(i.m,-1,1e6),o:[0,1,2,3].map(k=>int(i.o?.[k],0,2)),b:i.b?1:0,c:typeof i.c==='number'?Math.max(-1,Math.min(2,i.c)):-1}}}
+function okState(s){return s&&Array.isArray(s.seats)&&s.seats.length<=MAX&&s.seats.every(p=>p&&typeof p.id==='string')&&['wait','gather','count','bang','cork','fizz','fly'].includes(s.ph)&&(s.ph!=='fly'||Array.isArray(s.cork)&&s.cork.length===s.seats.length&&s.cork.every(c=>c&&c.d>=0&&c.d<=120))&&Array.isArray(s.hold)&&Array.isArray(s.res)}
 function hear(m){if(!live||!m||document.hidden)return;
   if(m.t==='x'){if(m.id!==id){delete peers[m.id];if(amHost())run()}return}
   const fresh=!peers[m.id];note(m);
-  if(m.t==='s'&&m.id===hostId()&&okState(m.S)){m.S.seats.forEach(p=>{p.n=clean(p.n)||'???';p.w=int(p.w,0,9);p.win=int(p.win,0,999)});m.S.res.forEach(x=>{x.w=int(x.w,0,m.S.seats.length-1);x.q=int(x.q,0,RIDDLES.length-1);x.o=int(x.o,0,2)});due=clock()+Math.max(0,Math.min(120,+m.S.left||0));set(m.S)}
+  if(m.t==='s'&&m.id===hostId()&&okState(m.S)){m.S.seats.forEach(p=>{p.n=clean(p.n)||'???';p.w=int(p.w,0,9);p.win=int(p.win,0,999)});m.S.res.forEach(x=>{x.w=int(x.w,0,m.S.seats.length-1);x.q=int(x.q,0,RIDDLES.length-1);x.o=int(x.o,0,2)});if(m.S.best)m.S.best={n:clean(m.S.best.n),d:Math.min(120,+m.S.best.d||0)};due=clock()+Math.max(0,Math.min(120,+m.S.left||0));set(m.S)}
   if(fresh)say();if(amHost())run()}
 function say(){if(live)Link.send(amHost()&&S?{...hello(),t:'s',S:{...S,left:Math.max(0,due-clock())}}:hello())}
 function set(s){const was=S;S=s;if(!was&&s.ph==='bang')heardBang=s.r;
-  if(!was||was.r!==s.r||was.ph!==s.ph){phaseAt=clock()-(!was&&s.ph==='bang'?3:0);
-    if(!was||was.r!==s.r){I.r=s.r;I.h=0;I.p=-1;I.o=[0,0,0,0];pulledAt=0;E=null}
+  if(!was||was.r!==s.r||was.ph!==s.ph){phaseAt=clock()-(!was&&s.ph==='bang'?3:!was&&s.ph==='fly'?30:0);
+    if(!was||was.r!==s.r){I.r=s.r;I.h=0;I.p=-1;I.o=[0,0,0,0];I.c=-1;pulledAt=0;E=null}
     if(s.ph!=='wait')I.b=0;
     if(s.ph==='count'){beatN=0;Snd.mood(4)}
     else if(s.ph==='bang'){if(was)bang();else Snd.mood(2)}
-    else Snd.mood(3)}
+    else if(s.ph==='fizz'){Cork.fresh();Snd.mood(4)}
+    else{if(s.ph==='cork'||s.ph==='fly')Cork.reset();if(s.ph==='cork'&&was)shout('Level two','min(19vw,88px)');Snd.mood(3)}}
   if(was&&s.seats.length>was.seats.length)Snd.cue('join');
   if(was&&s.ph==='gather'&&was.r===s.r)s.hold.forEach((h,k)=>{if(h&&!was.hold[k]&&s.seats[sticks(s.seats.length)[k>>1][k&1]]?.id!==id)Snd.cue('took')});
   if(was&&s.ph==='bang'&&was.ph==='bang')s.res.forEach((x,k)=>{if(x.o>was.res[k]?.o&&s.seats[x.w]?.id!==id)Snd.cue(x.o===1?'paper':'answer')});
@@ -43,12 +45,13 @@ function set(s){const was=S;S=s;if(!was&&s.ph==='bang')heardBang=s.r;
 function run(){ // only on the host's phone: works out the next state from what everyone says they are doing
   const now=Date.now(),c=clock(),s=S?JSON.parse(JSON.stringify(S)):{r:1,ph:'wait',seats:[],hold:[],res:[],q:Math.random()*RIDDLES.length|0};delete s.left;const before=JSON.stringify(s),was=S?.ph;let d=due;
   const here=p=>p.bot||p.id===id||(peers[p.id]&&now-peers[p.id].s<GONE),intent=p=>p.id===id?I:peers[p.id]?.i,said=p=>{const i=intent(p);return i&&i.r===s.r?i:null};
-  const open=()=>s.ph==='wait'||s.ph==='gather';
+  const open=()=>s.ph==='wait'||s.ph==='gather'||s.ph==='cork';
   // the riddles are over: everyone is ready, or the time is up
-  if(s.ph==='bang'&&was==='bang'){s.res.forEach((x,k)=>{const i=said(s.seats[x.w]);if(i)x.o=Math.max(x.o,i.o[k])});
+  if((s.ph==='bang'||s.ph==='fly')&&was===s.ph){s.res.forEach((x,k)=>{const i=said(s.seats[x.w]);if(i)x.o=Math.max(x.o,i.o[k])});
     const people=s.seats.filter(p=>!p.bot&&here(p)),newcomer=Object.values(peers).some(p=>p.id!==id&&now-p.s<QUIET&&!s.seats.some(q=>q.id===p.id));
     if(s.seats.some(p=>p.bot)&&newcomer||people.length<2&&s.seats.filter(p=>!p.bot).length>1||people.length>1&&people.some(p=>intent(p)?.m===s.r))d=Math.min(d,c+10); // someone is waiting: do not keep them long
-    if(age()>3&&(c>=d||people.every(p=>intent(p)?.m===s.r))){s.ph='wait';s.r++;s.hold=[];s.res=[];s.seats=s.seats.filter(p=>!p.bot)}} // spirits only ever stay for one pull
+    if(age()>3&&(c>=d||people.every(p=>intent(p)?.m===s.r))){const next=s.ph==='bang';s.r++;s.hold=[];s.res=[];s.cork=[];
+      if(next){s.ph='cork';d=c+(s.seats.some(p=>p.bot)?8:14)}else{s.ph='wait';s.seats=s.seats.filter(p=>!p.bot)}}} // spirits only ever stay for one go at each level
   if(open()){const n=s.seats.map(p=>p.id).join();s.seats=s.seats.filter(here);
     const waiting=Object.values({...peers,[id]:{id,n:nick,w:sel,j:joined,s:now}}).filter(p=>now-p.s<QUIET&&!s.seats.some(q=>q.id===p.id)).sort((a,b)=>a.j-b.j);let more=0;
     for(const p of waiting){const b=s.seats.findIndex(q=>q.bot);if(b>=0)s.seats.splice(b,1);if(s.seats.length>=MAX)break;s.seats.push({id:p.id,n:p.n,w:p.w,win:0,bot:0});more=1}
@@ -56,7 +59,7 @@ function run(){ // only on the host's phone: works out the next state from what 
     if(s.seats.length<3&&s.seats.length<2&&I.b)while(s.seats.length<3){const n=rand(NAMES.filter(n=>!s.seats.some(p=>p.n===n)));let w;do w=Math.random()*10|0;while(s.seats.some(p=>p.w===w));s.seats.push({id:'bot'+Math.random().toString(36).slice(2,8),n,w,win:0,bot:1})}
     if(s.seats.length<2){s.ph='wait';s.hold=[]}
     else if(s.ph==='wait'){s.ph='gather';s.r++;s.hold=Array(sticks(s.seats.length).length*2).fill(0);d=c+(s.seats.some(p=>p.bot)?6:s.seats.some(p=>p.win)?AGAIN:FIRST)}
-    else if(s.seats.map(p=>p.id).join()!==n){s.r++;s.hold=Array(sticks(s.seats.length).length*2).fill(0);if(more)d=Math.max(d,c+12)}} // the ring changed shape: everyone takes hold again
+    else if(s.seats.map(p=>p.id).join()!==n){s.r++;s.hold=s.ph==='gather'?Array(sticks(s.seats.length).length*2).fill(0):[];if(more)d=Math.max(d,c+12)}} // the ring changed shape: everyone takes hold again
   s.seats.forEach(p=>{const q=p.id===id?{n:nick,w:sel}:peers[p.id];if(q&&!p.bot){p.n=q.n;p.w=q.w}});
   if(s.ph==='gather'&&S?.r===s.r&&was==='gather'){
     sticks(s.seats.length).forEach((st,k)=>st.forEach((seat,e)=>{const p=s.seats[seat],i=said(p);if(p.bot){if(age()>1+((k*2+e)*.37+p.w*.13)%1.8)s.hold[k*2+e]=1}else if(i)s.hold[k*2+e]=i.h>>k&1}));
@@ -65,11 +68,15 @@ function run(){ // only on the host's phone: works out the next state from what 
   else if(s.ph==='count'&&was==='count'){const pulls=s.seats.map(p=>p.bot?.25+Math.random()*.6:said(p)?.p>=0?said(p).p:p.id===id||now-peers[p.id]?.s<QUIET?null:-1),a=age();
     if((a>BEATS[2]+.35&&pulls.every(p=>p!==null))||a>BEATS[2]+LATE+1.2){s.ph='bang';d=c+(s.seats.some(p=>p.bot)?120:READ);
       s.res=sticks(s.seats.length).map(([a,b])=>{const w=(pulls[a]??0)+Math.random()*.55>=(pulls[b]??0)+Math.random()*.55?a:b;s.seats[w].win++;s.q=(s.q+1)%RIDDLES.length;return{w,q:ORDER[s.q],o:0}})}}
+  else if(s.ph==='cork'&&was==='cork'&&S.r===s.r){if(s.seats.every(p=>p.bot||said(p)?.m===s.r))d=Math.min(d,c+2);if(c>=d&&age()>2)s.ph='fizz'}
+  else if(s.ph==='fizz'&&was==='fizz'){const a=age(),ps=s.seats.map(p=>p.bot?(Math.random()<.14?2:.55+Math.random()*.42):said(p)?.c>=0?said(p).c:p.id===id||now-peers[p.id]?.s<QUIET?null:0);
+    if(a>Cork.GO+1.4&&ps.every(p=>p!==null)||a>Cork.GO+Cork.LIMIT+5){s.ph='fly';s.r++;s.cork=ps.map(p=>({d:Math.round(Cork.metres(p??0,Math.random())*10)/10,b:p>1?1:0}));
+      const top=s.cork.reduce((a,x,k)=>x.d>s.cork[a].d?k:a,0);s.seats[top].win++;if(!s.best||s.cork[top].d>s.best.d)s.best={n:s.seats[top].n,d:s.cork[top].d};d=c+Cork.over(s.cork)+(s.seats.some(p=>p.bot)?120:24)}}
   if(JSON.stringify(s)!==before||Math.abs(d-due)>.5){due=d;set(s);say()}}
 const ORDER=[...RIDDLES.keys()].sort((a,b)=>(a*7919%101)-(b*7919%101));
 const age=()=>clock()-phaseAt;
 function tick(){if(!live||document.hidden)return;const n=Date.now(); // a phone in a pocket says nothing, so the others see it has gone
-  if(n-lastTick>6000){joined=n;peers={[id]:{id,j:n}};S=null;E=null;due=0;I={r:0,h:0,p:-1,m:-1,o:[0,0,0,0],b:0};uiKey='';$('cards').replaceChildren();$('count').hidden=true;$('count').textContent='';Snd.mood(3);Link.wake()} // back from sleep: forget the old game and join afresh
+  if(n-lastTick>6000){joined=n;peers={[id]:{id,j:n}};S=null;E=null;due=0;I={r:0,h:0,p:-1,m:-1,o:[0,0,0,0],b:0,c:-1};uiKey='';$('cards').replaceChildren();$('count').hidden=true;$('count').textContent='';Snd.mood(3);Link.wake()} // back from sleep: forget the old game and join afresh
   lastTick=n;peers[id]={id,j:joined,s:n};if(amHost())run();if(++hostCount%4===0)say();ui()}
 setInterval(tick,500);
 Link.onup=()=>{if(upAt<joined)upAt=Date.now();say();ui()};
@@ -83,28 +90,41 @@ const mySticks=()=>{const m=seat();const n=S?.seats.length||0;return m<0?[]:stic
 const other=(k,m)=>{const t=sticks(S.seats.length)[k];return t[0]===m?t[1]:t[0]};
 function hold(k){if(!S||S.ph!=='gather')return;I.h^=1<<k;Snd.cue(I.h>>k&1?'take':'letgo');navigator.vibrate?.(20);act()}
 function pull(){if(!S||S.ph!=='count'||I.p>=0||seat()<0)return;const t=clock()-phaseAt;if(t<BEATS[1]+.2)return;I.p=Math.max(0,1-Math.abs(t-BEATS[2])/.8);pulledAt=clock();Snd.cue('heave');navigator.vibrate?.(40);act()}
+function uncork(p){if(p===null||!S||S.ph!=='fizz'||I.c>=0||seat()<0)return;I.c=p;act()}
 function act(){say();if(amHost())run();uiKey='';ui()}
+function shout(x,size){const b=$('bang');b.textContent=x;b.style.fontSize=size;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 function bang(){if(heardBang===S.r)return;heardBang=S.r;const m=seat(),won=S.res.some(x=>x.w===m);
-  Snd.cue(won?'win':'lose');if(won){navigator.vibrate?.([90,50,160]);$('bang').textContent=S.res.filter(x=>x.w===m).length>1?'Bang! Bang!':'Bang!';$('bang').style.fontSize=S.res.filter(x=>x.w===m).length>1?'min(17vw,80px)':'';$('bang').classList.remove('on');void $('bang').offsetWidth;$('bang').classList.add('on')}
+  Snd.cue(won?'win':'lose');if(won){navigator.vibrate?.([90,50,160]);const two=S.res.filter(x=>x.w===m).length>1;shout(two?'Bang! Bang!':'Bang!',two?'min(17vw,80px)':'')}
   sparks=[];const g=geo();S.res.forEach((x,k)=>{const[a,b]=ends(k,g),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,mine=x.w===m;for(let i=0;i<(mine?70:22);i++){const q=Math.random()*6.283,v=(mine?90:45)+Math.random()*(mine?330:110);sparks.push({x:mx,y:my,vx:Math.cos(q)*v,vy:Math.sin(q)*v-90,c:rand(['#fff1c4','#f0a44e','#d8542f','#e6e8f0']),r:1.5+Math.random()*3.5,l:.7+Math.random()*1.1,s:i%5===0})}});
   setTimeout(()=>{Snd.mood(2);uiKey='';ui()},1900)}
 
 /* --- words and buttons --- */
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const btn=(x,c,f)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b};
-function ui(){if(!live)return;const m=seat(),t=clock()-phaseAt,after=S?.ph==='bang'&&t>1.85,beat=S?.ph==='count'?BEATS.filter(b=>t>=b).length:0;
-  const key=JSON.stringify([S&&[S.r,S.ph,S.seats.map(p=>[p.id,p.n]),S.hold,S.res],I.h,I.p>=0,I.b,after,beat,Link.up(),I.m]);if(key===uiKey)return;uiKey=key;
+function ui(){if(!live)return;const m=seat(),t=clock()-phaseAt,after=S?.ph==='bang'&&t>1.85||S?.ph==='fly'&&t>Cork.over(S.cork)+2.6,beat=S?.ph==='count'?BEATS.filter(b=>t>=b).length:S?.ph==='fizz'?Cork.drums(t):0;
+  const key=JSON.stringify([S&&[S.r,S.ph,S.seats.map(p=>[p.id,p.n]),S.hold,S.res,S.cork],I.h,I.c>=0,I.p>=0,I.b,after,beat,Link.up(),I.m]);if(key===uiKey)return;uiKey=key;
   const P=$('panel'),C=$('cards'),focus=document.activeElement?.dataset?.f;P.replaceChildren();P.hidden=false;
   if(!after)C.replaceChildren();
   const link=()=>P.append(el('p','',Link.up()?'':'Looking for the others. Check your signal.')),h=x=>P.append(el('h2','',x));
   const people=S?S.seats.filter(p=>!p.bot).length:0;
   if(!S){h('Walking into the clearing');link()}
-  else if(m<0){h(S.ph==='gather'&&S.seats.length>=MAX?'The circle is full':'You join the next pull');P.append(el('p','',S.seats.length>=MAX?'Four are holding. You take the next place that opens.':'This one has already started. Watch how it goes.'))}
-  else if(S.ph==='wait'){h('You are the first here');P.append(el('p','',Link.up()?'Anyone who opens the same link lands in this circle.':'Looking for the others. Check your signal.'));P.append(btn('Practise one pull against spirits','quiet',()=>{I.b=1;act()}))}
+  else if(m<0){h(S.ph==='gather'&&S.seats.length>=MAX?'The circle is full':'You join the next round');P.append(el('p','',S.seats.length>=MAX?'Four are holding. You take the next place that opens.':'This one has already started. Watch how it goes.'))}
+  else if(S.ph==='wait'){h('You are the first here');P.append(el('p','',Link.up()?'Anyone who opens the same link lands in this circle.':'Looking for the others. Check your signal.'));P.append(btn('Practise against spirits','quiet',()=>{I.b=1;act()}))}
   else if(S.ph==='gather'){const mine=mySticks(),all=mine.every(k=>I.h>>k&1);h(all?'Hold on. Waiting for the others':mine.length>1?'Take a stick in each hand':'Take your end of the stick');const d=el('div',mine.length>1?'two':'');mine.forEach(k=>{const p=S.seats[other(k,m)],on=I.h>>k&1,b=btn(on?'Holding '+p.n:'Pull with '+p.n,'go',()=>hold(k));b.setAttribute('aria-pressed',!!on);b.dataset.f='s'+k;d.append(b)});P.append(d);
     if(people>1&&people<MAX)P.append(el('p','','There is still room for '+(MAX-people===1?'one':'two')+' more.'))}
   else if(S.ph==='count'){h(I.p>=0?'Pulling':['Pull on the third drum','One','Two','Three!'][beat]);const b=btn('Pull','go pull',null);b.onclick=null;b.onpointerdown=e=>{e.preventDefault();pull()};b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pull()}};b.disabled=I.p>=0;b.dataset.f='p';P.append(b)}
+  else if(S.ph==='cork'){const ok=I.m===S.r;h('Pop your cork the furthest');P.append(el('p','','Hold to build the fizz, then let go. The later the better, but too late and it bursts.'));const b=btn(ok?'Ready. Waiting for the others':'I have my bottle','go',()=>{I.m=S.r;act()});b.disabled=ok;P.append(b)}
+  else if(S.ph==='fizz'){const done=I.c>=0;h(done?(I.c>1?'It burst!':I.c>0?'Thumb on the cork. Wait for it':'Your bottle stayed shut'):['Thumbs ready','Three','Two','Now! Hold it down'][Math.max(0,beat-1)&&beat>3?3:Math.min(beat,2)]);
+    const bar=el('div');bar.id='fizz';bar.append(el('i'));P.append(bar);const b=btn(done?(I.c>1?'Soaked':'Let go'):'Hold','go pull',null);b.onclick=null;b.disabled=done;b.oncontextmenu=e=>e.preventDefault();
+    b.onpointerdown=e=>{e.preventDefault();if(I.c<0)Cork.grip()};b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();if(I.c<0)Cork.grip()}};b.onkeyup=e=>{if(e.key===' '||e.key==='Enter')uncork(Cork.letgo())};b.dataset.f='z';P.append(b);if(done)bar.style.setProperty('--p',Math.min(1,I.c))}
   else if(!after)P.hidden=true;
+  else if(S.ph==='fly'){P.hidden=true;C.replaceChildren();const rank=S.cork.map((c,k)=>[c,k]).sort((a,b)=>b[0].d-a[0].d),top=rank[0][1],mine=S.cork[m],c=el('div','scrap'),far=rank[0][0].d;
+    c.append(el('h3','',top===m?'Your cork flew the furthest':S.seats[top].n+' popped the furthest'));const list=el('div','table');
+    rank.forEach(([x,k],i)=>{const row=el('div','row2'+(k===m?' me':''));row.append(el('b','',S.seats[k].n),el('span','',x.d<2.5?'stayed in the bottle':x.b?'burst, '+x.d.toFixed(1)+' m':x.d.toFixed(1)+' m'));const u=el('i');u.style.width=Math.max(2,x.d/far*100)+'%';row.append(u);list.append(row)});c.append(list);
+    let own=0;try{own=+localStorage.getItem('trees-cork')||0;if(mine.d>own&&!mine.b)localStorage.setItem('trees-cork',own=mine.d)}catch{own=Math.max(own,mine.d)}
+    if(S.best)c.append(el('p','','Furthest so far: '+S.best.n+', '+S.best.d.toFixed(1)+' m.'+(own?' Your own best: '+own.toFixed(1)+' m.':'')));
+    c.append(el('p','',mine.b?'The dogs are licking your boots.':top===m?'The dogs have voted. They would like you to do it again.':'The dogs fetched yours and would not give it back.'));C.append(c);
+    const b=btn(S.seats.some(p=>p.bot)?'Back to the clearing':I.m===S.r?'Waiting for the others':'Ready for more sticks','go',()=>{I.m=S.r;act()});b.disabled=I.m===S.r;C.append(b);if(shown!=='r'+S.r){shown='r'+S.r;C.scrollTop=0;Snd.mood(2)}}
   else{P.hidden=true;C.replaceChildren();const mine=S.res.filter(x=>x.w===m).length;
     if(!mine){const c=el('div','scrap none');c.append(el('h3','','Snapped off short'),el('p','','Nothing in your end but smoke. The others have the riddles.'));C.append(c)}
     S.res.map((x,k)=>[x,k]).sort((a,b)=>(b[0].w===m)-(a[0].w===m)).forEach(([x,k])=>{const p=S.seats[x.w],l=S.seats[other(k,x.w)],me=x.w===m,[q,a]=RIDDLES[x.q],open=Math.max(x.o,me?I.o[k]:0);if(p.bot&&!me)return;
@@ -116,7 +136,7 @@ function ui(){if(!live)return;const m=seat(),t=clock()-phaseAt,after=S?.ph==='ba
         if(d.children.length)c.append(d)}
       else{c.append(el('h3','',p.n+(open?' asks:':' won a riddle')));if(open)c.append(el('p','q',q));else c.append(el('p','','They can show it to you, or make you beg.'));if(open>1)c.append(el('p','a',a))}
       C.append(c)});
-    {const b=btn(S.seats.some(p=>p.bot)?'Back to the clearing':I.m===S.r?'Waiting for the others':'Ready for the next pull','go',()=>{I.m=S.r;act()});b.disabled=I.m===S.r;C.append(b)};if(shown!=='r'+S.r){shown='r'+S.r;C.scrollTop=0;if(mine)Snd.cue('paper')}}
+    {const b=btn(I.m===S.r?'Waiting for the others':'On to level two','go',()=>{I.m=S.r;act()});b.disabled=I.m===S.r;C.append(b)};if(shown!=='r'+S.r){shown='r'+S.r;C.scrollTop=0;if(mine)Snd.cue('paper')}}
   if(focus)document.querySelector(`[data-f="${focus}"]`)?.focus({preventScroll:true})}
 
 /* --- drawing --- */
@@ -133,13 +153,15 @@ function birch(a,b,part,lit,T){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,d
     g.fillStyle='#a8442a';[.18,.21,.77,.8].forEach(u=>g.fillRect(L*u,-w*.58,Math.max(2,L*.018),w*1.16));g.restore()};
   if(part==null)seg(-12,L+12);else{seg(-12,L*part-7);seg(L*part+7,L+12);g.fillStyle='#ff9d4a';g.globalAlpha=.6+.4*Math.sin(T*9);[part-7/L,part+7/L].forEach(u=>{g.beginPath();g.arc(L*u,0,w*.42,0,7);g.fill()});g.globalAlpha=1}
   if(lit){g.strokeStyle='#ffd98a';g.lineWidth=2.5;g.globalAlpha=.55+.45*Math.sin(T*5);g.beginPath();g.roundRect?.(-10,-w,L+20,w*2,w);g.stroke();g.globalAlpha=1}g.restore()}
-function draw(T){const G=geo(),t=clock()-phaseAt,cnt=S?.ph==='count',b=S?.ph==='bang',m=seat(),me=Math.max(0,m);
+function clockface(b,left){const p=S?.ph,go=p==='gather'||p==='cork',txt=left<0?'':(go?(p==='cork'?'Corks pop in ':'Pull starts in '):'Next round in ')+left,ck=$('count');if(ck.textContent!==txt){ck.textContent=txt;ck.hidden=!txt;ck.classList.toggle('soon',go&&left<6);if(go&&left<6&&left>0)Snd.cue('tick')}}
+function draw(T){if(S&&['cork','fizz','fly'].includes(S.ph))return corks(T);const G=geo(),t=clock()-phaseAt,cnt=S?.ph==='count',b=S?.ph==='bang',m=seat(),me=Math.max(0,m);
   if(cnt){const n=BEATS.filter(x=>t>=x).length;if(n>beatN){beatN=n;Snd.cue(n===3?'beat3':'beat');navigator.vibrate?.(n===3?60:25)}ui();if(t>BEATS[2]+LATE&&I.p<0&&m>=0){I.p=0;pulledAt=clock();act()}}else if(b&&t<2.2)ui();
   const beat=cnt?Math.max(0,...BEATS.map(x=>t>=x?1-(t-x)*2.6:0)):0;
   g.save();if(beat&&!still)g.translate(0,Math.sin(t*60)*beat*3);
   forest(T,{hy:.36,lean:cnt?.3+t*.09:.12,eyes:cnt||b&&t<4?99:0,moon:cnt||b?1:span(T%11,2,2.8)*(1-span(T%11,9,9.6)),mx:0,my:.155,mr:52,out:.3});
   // a spiral trodden into the snow
   g.save();g.translate(W/2,mix(G.hy*1,G.p[me][1],.6));g.scale(1,.36);spiral(0,0,Math.min(W*.44,230),'#aab2c8',5);g.restore();
+  Cork.stroll(T,G);
   const N=S?.seats.length||1,ST=sticks(N),order=N===4?[(me+2)%4,(me+1)%4,(me+3)%4,me]:N===3?[(me+1)%3,(me+2)%3,me]:N===2?[1-me,me]:[1,2,0];
   for(const k of order){const[x,y,h]=G.p[k],p=S?.seats[k];
     if(!p){if(S&&k)stone(x,y,h*.5,h*.27,k%2);continue}
@@ -156,10 +178,13 @@ function draw(T){const G=geo(),t=clock()-phaseAt,cnt=S?.ph==='count',b=S?.ph==='
   if(b&&t<1.6){const won=S.res.some(r=>r.w===m);if(won&&!still){const k=S.res.findIndex(r=>r.w===m),[p,q]=ends(k,G),x=(p[0]+q[0])/2,y=(p[1]+q[1])/2,u=cl(t/1.3),R=Math.hypot(W,H)*ease(cl(t/.35));g.globalAlpha=(1-u)**1.3;g.fillStyle='#fff1c4';g.beginPath();for(let i=0;i<36;i++){const a=i/36*6.283+.1,r=R*(i%2?.35:1);g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.fill();g.fillStyle='#f0a44e';g.beginPath();for(let i=0;i<28;i++){const a=i/28*6.283+t*.4,r=R*(i%2?.2:.6);g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.fill();g.globalAlpha=1}}
   if(b&&t<2.4)for(const s of sparks){const a=1-t/s.l;if(a<=0)continue;const x=s.x+s.vx*t*(1-t*.2),y=s.y+s.vy*t+170*t*t;g.globalAlpha=a;g.fillStyle=s.c;g.save();g.translate(x,y);g.rotate(t*7+s.vx);if(s.s)g.fillRect(-s.r*3,-1,s.r*6,2.5);else g.fillRect(-s.r,-s.r,s.r*2,s.r*2);g.restore()}
   g.globalAlpha=1;flakes(T,1.3);
-  const left=S&&(S.ph==='gather'||b&&t>1.9&&(!S.seats.some(p=>p.bot)||due-clock()<11))?Math.max(0,Math.ceil(due-clock())):-1,txt=left<0?'':(b?'Next round in ':'Pull starts in ')+left,ck=$('count');if(ck.textContent!==txt){ck.textContent=txt;ck.hidden=!txt;ck.classList.toggle('soon',S?.ph==='gather'&&left<6);if(S?.ph==='gather'&&left<6&&left>0)Snd.cue('tick')}
+  clockface(b,S&&(S.ph==='gather'||b&&t>1.9&&(!S.seats.some(p=>p.bot)||due-clock()<11))?Math.max(0,Math.ceil(due-clock())):-1);
   const v=1-(clock()-t0)/1.1;if(v>0){g.globalAlpha=cl(v);g.fillStyle='#fff0c4';g.fillRect(0,0,W,H);g.globalAlpha=1}}
+function corks(T){const t=age(),m=seat();if(S.ph==='fizz'){const p=Cork.squeeze(t,m>=0&&I.c<0);if(p!==null)uncork(p)}
+  Cork.draw(T,S,t,id,peers,I.c);ui();clockface(0,S.ph==='cork'||S.ph==='fly'&&t>Cork.over(S.cork)+2.6&&(!S.seats.some(p=>p.bot)||due-clock()<11)?Math.max(0,Math.ceil(due-clock())):-1)}
+for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>{if(Cork.holding&&S?.ph==='fizz')uncork(Cork.letgo())});
 // touching a stick on the ground works as well as the buttons; so does dragging down to pull
-let down=null;cv.addEventListener('pointerdown',e=>{if(mode!=='ring'||!S)return;down=e.clientY;if(S.ph!=='gather'||!E)return;let best=46,hit=-1;for(const k of mySticks()){const[a,b]=E[k],dx=b[0]-a[0],dy=b[1]-a[1],u=cl(((e.clientX-a[0])*dx+(e.clientY-a[1])*dy)/(dx*dx+dy*dy||1)),d=Math.hypot(e.clientX-a[0]-dx*u,e.clientY-a[1]-dy*u);if(d<best){best=d;hit=k}}if(hit>=0)hold(hit)});
+let down=null;cv.addEventListener('pointerdown',e=>{if(mode!=='ring'||!S)return;if(Cork.pet(e.clientX,e.clientY))return;down=e.clientY;if(S.ph!=='gather'||!E)return;let best=46,hit=-1;for(const k of mySticks()){const[a,b]=E[k],dx=b[0]-a[0],dy=b[1]-a[1],u=cl(((e.clientX-a[0])*dx+(e.clientY-a[1])*dy)/(dx*dx+dy*dy||1)),d=Math.hypot(e.clientX-a[0]-dx*u,e.clientY-a[1]-dy*u);if(d<best){best=d;hit=k}}if(hit>=0)hold(hit)});
 addEventListener('pointermove',e=>{if(down!==null&&mode==='ring'&&e.clientY-down>45){down=null;pull()}});addEventListener('pointerup',()=>{down=null});
 
 /* --- signing on --- */
