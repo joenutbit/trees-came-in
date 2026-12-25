@@ -70,23 +70,36 @@ function thing(k,s){if(k===0){g.fillStyle='#e8b75a';g.beginPath();g.arc(0,0,s*.6
   else if(k===3){g.fillStyle='#fbe9d6';g.fillRect(-s*.14,-s*.2,s*.28,s*.95);g.fillStyle='#ffd76a';g.beginPath();g.ellipse(0,-s*.45,s*.14,s*.25,0,0,7);g.fill()}
   else g.drawImage(TREE.near[0],-s*.6,-s*1.2,s*1.2,s*2.5)}
 function room(T,k,open){ // a hall where the forest hangs from the ceiling
-  const cx=W/2,fy=H*.74,s=Math.min(W*.27,H*.15,150);let gr=g.createLinearGradient(0,0,0,fy);gr.addColorStop(0,'#1a1020');gr.addColorStop(1,'#5c3448');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const{s,y:fy}=doors(),cx=W/2;let gr=g.createLinearGradient(0,0,0,fy);gr.addColorStop(0,'#1a1020');gr.addColorStop(1,'#5c3448');g.fillStyle=gr;g.fillRect(0,0,W,H);
   g.strokeStyle='#472a42';g.lineWidth=2;for(let i=-9;i<=9;i++){g.beginPath();g.moveTo(cx+i*s*.62,0);g.lineTo(cx+i*s*.62,fy);g.stroke()}
   for(const [im,n,h,y] of [[TREE.mid[0],9,.3,0],[TREE.near[1],7,.25,-.05]])for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*Math.max(W,430)/(n-1.4),hh=H*h*(.8+.3*Math.abs(Math.sin(i*2.3)));g.save();g.translate(x,y*H);g.rotate(Math.sin(T*.5+i)*.025);g.scale(1,-1);g.drawImage(im,-hh*.234,-hh*1.0,hh*.469,hh);g.restore()}
   g.fillStyle='#140c1b';g.fillRect(0,fy,W,H);g.fillStyle='#2a1a33';for(let i=-12;i<12;i+=2){g.beginPath();g.moveTo(cx+i*s*.45,fy);g.lineTo(cx+(i+1)*s*.45,fy);g.lineTo(cx+(i+1)*s*1.5,H);g.lineTo(cx+i*s*1.5,H);g.fill()}
-  // the mound
-  g.fillStyle='#120b19';g.beginPath();g.moveTo(cx-s*2.6,fy+2);g.bezierCurveTo(cx-s*2,fy-s*3.6,cx+s*2,fy-s*3.6,cx+s*2.6,fy+2);g.fill();
-  g.fillStyle='#bcc3d6';g.beginPath();g.moveTo(cx-s*1.75,fy-s*1.62);g.bezierCurveTo(cx-s*1.05,fy-s*3.12,cx+s*1.05,fy-s*3.12,cx+s*1.75,fy-s*1.62);g.quadraticCurveTo(cx+s*1.2,fy-s*2.2,cx+s*.8,fy-s*2.32);g.quadraticCurveTo(cx+s*.3,fy-s*2.62,cx-s*.2,fy-s*2.4);g.quadraticCurveTo(cx-s*.9,fy-s*2.5,cx-s*1.75,fy-s*1.62);g.fill();
+  // the mound, with two stone doorways in it
+  g.fillStyle='#120b19';g.beginPath();g.moveTo(cx-s*3.1,fy+2);g.bezierCurveTo(cx-s*2.4,fy-s*3.5,cx+s*2.4,fy-s*3.5,cx+s*3.1,fy+2);g.fill();
+  g.fillStyle='#bcc3d6';g.beginPath();g.moveTo(cx-s*2.2,fy-s*1.7);g.bezierCurveTo(cx-s*1.25,fy-s*3.02,cx+s*1.25,fy-s*3.02,cx+s*2.2,fy-s*1.7);g.quadraticCurveTo(cx+s*1.5,fy-s*2.2,cx+s*.9,fy-s*2.3);g.quadraticCurveTo(cx+s*.3,fy-s*2.56,cx-s*.3,fy-s*2.36);g.quadraticCurveTo(cx-s*1.1,fy-s*2.48,cx-s*2.2,fy-s*1.7);g.fill();
   const slab=(x,y,w,h)=>{g.fillStyle='#7d7a92';g.beginPath();g.moveTo(x,y+h);g.lineTo(x+w*.04,y+h*.04);g.lineTo(x+w*.9,y);g.lineTo(x+w,y+h);g.fill();g.fillStyle='#514d66';g.beginPath();g.moveTo(x+w*.72,y+h);g.lineTo(x+w*.68,y+h*.02);g.lineTo(x+w*.9,y);g.lineTo(x+w,y+h);g.fill()};
-  slab(cx-s*1.16,fy-s*1.95,s*.5,s*2);slab(cx+s*.66,fy-s*1.95,s*.5,s*2);
-  [-.95,.86].forEach((a,i)=>{for(let q=0;q<3;q++)spiral(cx+a*s,fy-s*(.4+q*.55),s*.15,'#d5d3e0',2,i?1:-1)});
-  slab(cx-s*1.32,fy-s*2.32,s*2.64,s*.42);[-.8,-.3,.2].forEach((a,i)=>spiral(cx+a*s,fy-s*2.1,s*.14,'#d5d3e0',2,i%2?1:-1));
-  const arch=(w,h)=>{g.beginPath();g.moveTo(cx-w,fy);g.lineTo(cx-w,fy-h+w);g.arc(cx,fy-h+w,w,Math.PI,0);g.lineTo(cx+w,fy);g.closePath()};
-  arch(s*.66,s*1.92);g.fillStyle='#0c0711';g.fill();arch(s*.6,s*1.9);g.fillStyle='#f0a44e';g.fill();g.save();g.clip();g.fillStyle='#fff0c4';g.beginPath();g.arc(cx,fy-s*.45,s*.42,0,7);g.fill();g.fillStyle='#a8583f';g.fillRect(cx-s,fy-s*.3,s*2,s*.4);g.drawImage(TREE.near[2],cx+s*.05,fy-s*1.05,s*.45,s*.96);g.restore();
-  // light on the floor
-  if(open>.01){g.globalAlpha=.75*open;g.fillStyle='#f0a44e';g.beginPath();g.moveTo(cx-s*.6,fy);g.lineTo(cx-s*.6+s*1.2*open,fy);g.lineTo(cx-s*1.1+s*2.4*open,H);g.lineTo(cx-s*1.4,H);g.fill();g.globalAlpha=1}
-  // the leaf of the door swings on its right hinge
-  g.save();arch(s*.6,s*1.9);if(open<.99){const w=s*1.2*(1-open*.8);g.clip();g.fillStyle='#4a3a35';g.fillRect(cx+s*.6-w,fy-s*2,w,s*2);g.fillStyle='#2f2422';for(let i=1;i<4;i++)g.fillRect(cx+s*.6-w+w*i/4-1,fy-s*2,2.5,s*2);g.fillStyle='#d6a740';g.beginPath();g.arc(cx+s*.6-w*.84,fy-s*.85,s*.065,0,7);g.fill();eye(cx+s*.6-w*.5,fy-s*1.4,w*.2,span(T%6,.2,.6)*(1-span(T%6,5.5,5.9)),0,.5,'#d6a740')}g.restore()}
+  slab(cx-s*1.86,fy-s*1.9,s*.33,s*1.95);slab(cx-s*.2,fy-s*1.9,s*.4,s*1.95);slab(cx+s*1.54,fy-s*1.9,s*.33,s*1.95);
+  for(let q=0;q<3;q++){spiral(cx-s*1.72,fy-s*(.4+q*.55),s*.1,'#d5d3e0',2);spiral(cx-s*.03,fy-s*(.4+q*.55),s*.12,'#d5d3e0',2,-1);spiral(cx+s*1.66,fy-s*(.4+q*.55),s*.1,'#d5d3e0',2)}
+  slab(cx-s*2,fy-s*2.22,s*4,s*.36);for(let i=-3;i<3;i++)spiral(cx+(i+.4)*s*.58,fy-s*2.03,s*.11,'#d5d3e0',2,i%2?1:-1);
+  [[-1,open],[1,cl(open*1.25-.25)]].forEach(([q,o],k)=>{const x=cx+q*s*.87,w=s*.6,h=s*1.82,arch=()=>{g.beginPath();g.moveTo(x-w,fy);g.lineTo(x-w,fy-h+w);g.arc(x,fy-h+w,w,Math.PI,0);g.lineTo(x+w,fy);g.closePath()};
+    if(o>.01){g.globalAlpha=.5*o;g.fillStyle=k?'#d6dcf0':'#e88a4e';g.beginPath();g.moveTo(x-w,fy);g.lineTo(x+w,fy);g.lineTo(x+w*1.3+q*s*.35,H);g.lineTo(x-w*1.3+q*s*.35,H);g.fill();g.globalAlpha=1}
+    g.save();arch();g.clip();(k?peekField:peekForest)(x,fy,w,h,T);
+    // the leaf swings open and stays ajar
+    const lw=w*2*(1-o*.86),lx=q<0?x-w:x+w-lw;g.fillStyle='#4a3a35';g.fillRect(lx,fy-h,lw,h);g.fillStyle='#2f2422';for(let i=1;i<4;i++)g.fillRect(lx+lw*i/4-1,fy-h,2.5,h);g.fillStyle='#d6a740';g.beginPath();g.arc(q<0?lx+lw*.86:lx+lw*.14,fy-h*.44,s*.05,0,7);g.fill();if(o<.5)eye(lx+lw*.5,fy-h*.72,lw*.16,span((T+k*2)%6,.2,.6)*(1-span((T+k*2)%6,5.5,5.9)),0,.5,'#d6a740');
+    g.restore();g.strokeStyle='#0c0711';g.lineWidth=s*.05;arch();g.stroke()})}
+// through the left door: the clearing, the old sun and the sticks
+function peekForest(x,y,w,h,T){let gr=g.createLinearGradient(0,y-h,0,y);gr.addColorStop(0,'#2c1d3a');gr.addColorStop(.6,'#a34e44');gr.addColorStop(1,'#eda45c');g.fillStyle=gr;g.fillRect(x-w,y-h,w*2,h);
+  moon(x+w*.12,y-h*.62,w*.36,span((T+1)%7,1,1.6)*(1-span((T+1)%7,5.4,6)),T);for(let i=-2;i<=2;i++)tree(TREE.far[0],x+i*w*.42,y-h*.2,h*(.4+.07*Math.abs(i)));tree(TREE.mid[0],x-w*.75,y-h*.13,h*.72);tree(TREE.mid[1],x+w*.8,y-h*.13,h*.78);
+  g.fillStyle='#dfe2ee';g.beginPath();g.ellipse(x,y+h*.06,w*1.5,h*.27,0,0,7);g.fill();
+  for(const a of[.5,-.5]){g.save();g.translate(x,y-h*.1);g.rotate(a);g.globalAlpha=.35+.25*Math.sin(T*3);g.fillStyle='#ffd98a';g.fillRect(-w*.5,-w*.13,w,w*.26);g.globalAlpha=1;g.fillStyle='#f1ece6';g.fillRect(-w*.42,-w*.075,w*.84,w*.15);g.fillStyle='#a8442a';g.fillRect(-w*.33,-w*.09,w*.07,w*.18);g.fillRect(w*.26,-w*.09,w*.07,w*.18);g.fillStyle='#3a2c38';for(let i=-2;i<3;i++)g.fillRect(i*w*.1,-w*.03+(i%2)*w*.03,w*.05,1.6);g.restore()}
+  tree(TREE.near[1],x-w*1.02,y+h*.02,h*1.02);const b=(T+2)%5;if(b>1&&b<4.6)for(const q of[-1,1])eye(x-w*.62+q*w*.1,y-h*.36,w*.075,1,.7,.4,'#d92b3c')}
+// through the right door: the long field, a cork in flight and somebody watching it
+function peekField(x,y,w,h,T){let gr=g.createLinearGradient(0,y-h,0,y);gr.addColorStop(0,'#e7c3b4');gr.addColorStop(.45,'#d9d4e2');gr.addColorStop(1,'#aeb6cd');g.fillStyle=gr;g.fillRect(x-w,y-h,w*2,h);
+  for(let i=1;i<6;i++){g.strokeStyle=i===4?'#a8442a':'#98a0bd';g.lineWidth=1.5;g.setLineDash([5,5]);g.beginPath();g.moveTo(x-w,y-h*i*.17);g.lineTo(x+w,y-h*i*.17);g.stroke()}g.setLineDash([]);
+  tree(TREE.near[0],x+w*1.05,y-h*.3,h*.6);tree(TREE.near[2],x-w*1.05,y-h*.42,h*.5);tree(TREE.near[0],x+w*1.1,y+h*.05,h*.7);
+  const u=(T%3.4)/2.2;if(u<1){const p=v=>[x-w*.35+v*w*.75,y-h*(.12+.62*v)-Math.sin(v*3.14)*h*.16];for(let i=1;i<8;i++){const v=u-i*.03;if(v>0){const[a,b]=p(v);g.globalAlpha=.6-i*.07;g.fillStyle='#fff8e6';g.beginPath();g.arc(a,b,w*.055,0,7);g.fill()}}g.globalAlpha=1;const[a,b]=p(u);g.save();g.translate(a,b);g.rotate(T*11);g.fillStyle='#b37d4c';g.fillRect(-w*.06,-w*.1,w*.12,w*.2);g.fillStyle='#e9c08a';g.fillRect(-w*.085,-w*.13,w*.17,w*.09);g.restore()}
+  if(window.Imp){const a=Math.sin(T*.5)*.5;Imp(x-w*.1+a*w*.5,y-h*.05,w*.62,Math.cos(T*.5)<0?-1:1,Math.abs(Math.cos(T*.5))>.35,(T/12.566|0)%2?0:2,T,{up:1})}}
+const doors=()=>{const s=Math.min(W*.25,H*.15,140),y=H*.585;return{s,y}};
 
 const LEN=19,CAPS=[[.5,2.9,'Tonight is the longest night.'],[3.7,6.1,'The trees have been counting you.'],[6.9,8.9,'Hold very still.'],[11.4,13.6,'It is only the year, turning over.']];
 const CUES=[[0,'go'],[.15,'pullback'],[2.9,'lean'],[3.4,'blinkL'],[3.72,'blinkR'],[4.04,'blinkL'],[4.36,'blinkR'],[4.5,'lean'],[4.68,'blinkL'],[5,'blinkR'],[5.6,'sunrush'],[6.1,'moon'],[7.5,'hand'],[8.8,'close'],[9.7,'grab'],[10.5,'fall'],[14.7,'land'],[16.5,'door'],[17.1,'daylight']];
@@ -105,7 +118,7 @@ function filmFrame(T){const t=ft,cx=W/2;
     if(turn>.55){g.globalAlpha=(turn-.55)/.45;g.fillStyle='#1a1020';g.fillRect(0,0,W,H);g.globalAlpha=1}
   }else if(t<15){const k=t-10.6;rings(k,1);const sz=H*mix(.34,.17,span(t,10.6,14.6));figure(cx+Math.sin(k*1.7)*W*.08,H*.46+sz*.5*Math.cos(k*1.5),sz,k*1.5);
     const a=Math.max(1-span(t,10.6,11.1),span(t,14.3,15));g.globalAlpha=a;g.fillStyle='#1a1020';g.fillRect(0,0,W,H);g.globalAlpha=1}
-  else{const op=span(t,16.6,18.6);room(T,1,op);const s=Math.min(W*.27,H*.15,150),y=H*.74+s*.42,dr=span(t,15,15.55),h=s*1.55;g.fillStyle='#08050c';g.globalAlpha=.6*dr;g.beginPath();g.ellipse(W/2-s*.95,y,h*.28,h*.05,0,0,7);g.fill();g.globalAlpha=1;figure(W/2-s*.95,mix(-20,y,dr*dr),h,(1-dr)*-.5);
+  else{const op=span(t,16.6,18.6);room(T,1,op);const{s,y:dy}=doors(),y=dy+s*.62,dr=span(t,15,15.55),h=s*1.12;g.fillStyle='#08050c';g.globalAlpha=.6*dr;g.beginPath();g.ellipse(W/2,y,h*.28,h*.05,0,0,7);g.fill();g.globalAlpha=1;figure(W/2,mix(-20,y,dr*dr),h,(1-dr)*-.5);
     flakes(T,.4);const a=1-span(t,15,15.6);if(a>0){g.globalAlpha=a;g.fillStyle='#1a1020';g.fillRect(0,0,W,H);g.globalAlpha=1}}
 }
 let PY=.6,PH=300; // where the figure stood on the choosing screen, so the film picks it up in place
@@ -129,7 +142,7 @@ function choose(i,ring=true){sel=(i+CAST.length)%CAST.length;const c=CAST[sel];s
 function place(){const f=stage.firstElementChild;if(!f)return;const r=stage.getBoundingClientRect();PY=(r.bottom-4)/H;PH=Math.min(r.height,430,r.width*318/200)}
 function toPick(){Snd.mood(0);show('pick');place()}
 function begin(){place();ft=0;cueI=0;capNow='';cap.textContent='';Snd.start();Snd.mood(1);if(still){ft=LEN;finish();return}show('film')}
-function finish(){ft=LEN;$('end').firstElementChild.textContent=CAST[sel].s+', you are inside now.';Snd.mood(2);show('end')}
+function finish(){ft=LEN;$('end').firstElementChild.textContent=CAST[sel].s+', choose a door.';placeDoors();Snd.mood(2);show('end')}
 $('enter').onclick=()=>{Snd.start();toPick()};
 cast.onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)};
 cast.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:5,ArrowUp:-5}[e.key];if(d){e.preventDefault();choose(sel+d);cast.children[sel].focus()}};
@@ -137,7 +150,9 @@ let sx=null;stage.onpointerdown=e=>{sx=e.clientX};addEventListener('pointerup',e
 $('be').onclick=begin;$('again').onclick=begin;$('other').onclick=toPick;$('skip').onclick=()=>{cueI=99;finish();Snd.cue('door')};
 $('sound').onclick=e=>{e.currentTarget.setAttribute('aria-pressed',Snd.toggle())};
 document.addEventListener('visibilitychange',()=>document.hidden?Snd.sleep():Snd.wake());addEventListener('pointerdown',()=>Snd.wake());
-addEventListener('resize',()=>{fit();place()});
+// the two doorways are real buttons laid over the drawing
+function placeDoors(){const{s,y}=doors();[...document.querySelectorAll('#end .door')].forEach((b,k)=>{b.style.cssText=`left:${W/2+(k?1:-1)*s*.87-s*.82}px;top:${y-s*1.85}px;width:${s*1.64}px;height:${s*1.85+54}px`})}
+addEventListener('resize',()=>{fit();place();placeDoors()});
 let saved=0;try{saved=+localStorage.getItem('trees-who')||0}catch{}
 choose(saved,false);fit();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,past:mode!=='gate'}));

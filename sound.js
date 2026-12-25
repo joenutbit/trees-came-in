@@ -43,7 +43,9 @@ function flute(m,t,d,v=.05){const o=osc('triangle',hz(m)*.95,t,d),g=A.createGain
 function chant(ms,t,d,v=.05){const bus=A.createGain(),g=A.createGain();ms.forEach(m=>[-9,8].forEach(det=>{const o=osc('sawtooth',hz(m),t,d),l=osc('sine',4.4+Math.random(),t,d),lg=A.createGain();o.detune.value=det;lg.gain.value=11;l.connect(lg).connect(o.detune);o.connect(bus)}));
   [[640,5,1],[1080,7,.55],[2500,9,.16]].forEach(([f,q,a])=>{const b=A.createBiquadFilter(),h=A.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;h.gain.value=a;bus.connect(b).connect(h).connect(g)});
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.7,d*.3));g.gain.setValueAtTime(v,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);send(g,1.2)}
-function bark(t,f){const o=osc('sawtooth',f*.7,t,.13),b=A.createBiquadFilter(),g=A.createGain();o.frequency.linearRampToValueAtTime(f*1.25,t+.035);o.frequency.linearRampToValueAtTime(f*.6,t+.13);b.type='bandpass';b.frequency.setValueAtTime(900,t);b.frequency.linearRampToValueAtTime(1500,t+.04);b.frequency.linearRampToValueAtTime(700,t+.13);b.Q.value=1.6;env(g,t,.42,.12,.012);o.connect(b).connect(g);send(g,.6);hiss(t,.05,1800,1200,.12)}
+// a small nasty laugh
+function giggle(t,f,n=5){for(let i=0;i<n;i++){const u=t+i*(.085+i*.006),o=osc('sawtooth',f*(1.15-i*.05),u,.075),b=A.createBiquadFilter(),g=A.createGain();o.frequency.linearRampToValueAtTime(f*(.86-i*.05),u+.075);b.type='bandpass';b.frequency.value=1700-i*90;b.Q.value=2.6;env(g,u,.4,.065,.008);o.connect(b).connect(g);send(g,1.1)}}
+const pipes=(t,ns)=>ns.forEach((m,i)=>flute(m,t+i*.11,.17,.075));
 function creak(t,v=.05){const o=osc('sawtooth',42,t,1.5),f=A.createBiquadFilter(),g=A.createGain();for(let i=1;i<9;i++)o.frequency.linearRampToValueAtTime(34+Math.random()*50,t+i*.16);f.type='bandpass';f.frequency.value=700+Math.random()*500;f.Q.value=7;env(g,t,v*3,1.3,.15);o.connect(f).connect(g);send(g)}
 
 /* An original dance in 6/8, D minor with the old flat seventh. Two halves of eight bars. */
@@ -106,9 +108,9 @@ return{
   burst(){hiss(t,.05,2500,900,.8);boom(t,120,.45,.4);hiss(t+.02,1.9,5200,1500,.45);[0,.12,.27,.4].forEach(d=>tek(t+d,.3))},
   whizz(){const o=osc('sine',700,t,1.5),g=A.createGain();o.frequency.linearRampToValueAtTime(1650,t+.5);o.frequency.linearRampToValueAtTime(480,t+1.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.15);g.gain.linearRampToValueAtTime(0,t+1.5);o.connect(g);send(g,.8);swoosh(t,1.4,.28,400,2600,-.4,.4,.4)},
   flop(){hiss(t,.12,900,300,.5,'lowpass');tek(t,.3);tek(t+.16,.18)},
-  yip(){bark(t,520);bark(t+.17,600)},
-  yip2(){bark(t,390);bark(t+.2,430);bark(t+.5,650);bark(t+.63,700)},
-  cheer(){hiss(t,.09,7000,2500,.5,'highpass');boom(t,120,.6,.8);chant([62,69,74,77],t,1.7,.13);[0,.21,.42,.63].forEach((d,i)=>dum(t+d,.7));for(let i=0;i<9;i++)lyre([74,77,81,84,86,89,93,96,98][i],t+.2+i*.075,.1);[.3,.5,.95,1.1].forEach((d,i)=>bark(t+d,[520,390,640,460][i]))},
+  yip(){giggle(t,620,6)},
+  yip2(){giggle(t,235,4);pipes(t+.35,[81,84,83,79,80,76]);giggle(t+1,880,5)},
+  cheer(){hiss(t,.09,7000,2500,.5,'highpass');boom(t,120,.6,.8);chant([62,69,74,77],t,1.7,.13);[0,.21,.42,.63].forEach((d,i)=>dum(t+d,.7));for(let i=0;i<9;i++)lyre([74,77,81,84,86,89,93,96,98][i],t+.2+i*.075,.1);giggle(t+.35,700,6);giggle(t+.8,260,5);pipes(t+.6,[74,77,81,84,86])},
   took(){tek(t,.35);lyre(62,t,.08)},
   beat(){boom(t,74,.55,.9);dum(t,.8);swoosh(t+.25,.55,.22,200,900,-.5,.5,.8)},
   beat3(){boom(t,66,.8,1.5);dum(t,1);tek(t,.7);chant([62,69,74],t,1.1,.09)},
